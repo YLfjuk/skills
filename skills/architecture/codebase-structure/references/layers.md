@@ -56,7 +56,7 @@ Omit this layer entirely when the app has no UI.
 
 ## Lib
 
-Bindings, adapters, integrations, and reusable orchestration around external libraries or technologies.
+Bindings, adapters, integrations, and reusable orchestration around external libraries or framework mechanisms.
 
 ```text
 lib/
@@ -66,9 +66,9 @@ lib/
   query/      # react-query
 ```
 
-`lib` owns reusable third-party coupling and provides app-friendly abstractions over external libraries.
+`lib` owns reusable third-party coupling and provides app-friendly abstractions and cross-cutting mechanisms over external libraries. It is not a catch-all for pure language utilities with no external library (those belong in `core`).
 
-**This does not mean all use of a library lives here.** Generic integration goes in `lib`; application-specific usage goes with the feature or domain that owns the behavior:
+**This does not mean all use of a library lives here.** Reusable integration goes in `lib`; application-specific usage goes with the feature or domain that owns the behavior:
 
 ```text
 lib/query/                 # query client setup, generic utilities
@@ -76,6 +76,8 @@ features/users/api/
   queries/                 # app-specific react-query usage
   mutations/
 ```
+
+`lib` must not import runtime modules from higher layers. An adapter that implements a feature's own contract stays with that feature or a domain; if an integration needs generated framework types, keep that reference type-only.
 
 ---
 
@@ -93,7 +95,7 @@ design/
 
 More complex visual blocks adapted from component registries belong here when they form part of the app's reusable design language. `design` should stay independent of business and domain concepts.
 
-May be merged with `ui`, kept separate, or omitted.
+Keep `design` separate from `ui` whenever the project uses generated or vendor primitives alongside app-owned visual components or styled wrappers, so upstream output stays stock and isolated (`design` imports `ui`, never the reverse). Merge them only when there is no separate upstream or generated primitive layer to preserve, or omit `design` when base primitives suffice.
 
 ### UI layers must not accumulate business logic
 
@@ -130,13 +132,15 @@ foundation/
 
 Covers reusable app-level UI or behavioral blocks, cross-feature building blocks, generic application workflows, reusable infrastructure with application semantics but no domain ownership.
 
+**"No feature owns it" is not enough by itself.** If an app-level UI block or helper has a single owner — such as one layout or one page — colocate it with that owner rather than promoting it here. Move it into `foundation` when it is reused across features, layouts, or pages.
+
 The difference from `core` is abstraction level: `core` is generic low-level primitives; `foundation` is reusable application-level blocks.
 
 ---
 
 ## Features
 
-Application **capabilities** — contracts and behavior. A feature is what the app can _do_, independent of the context it's used in.
+Reusable application **capabilities** — contracts and behavior. A feature is what the app can _do_, independent of the context it's used in.
 
 ```text
 features/
@@ -149,7 +153,9 @@ features/
 
 May contain feature-level APIs and contracts, feature-specific components and utilities, types, and whatever else the capability requires.
 
-A feature may be composed differently by multiple domains, so feature code should avoid depending on a specific domain or app context when the capability is meant to be reusable.
+A product or roadmap "feature" is not automatically a `features/` unit. A single screen or its page-only sections belong in `pages/`, and cross-cutting library bindings belong in `lib/`. If nothing outside one page consumes a piece of UI or content, keep it colocated with that page rather than extracting a feature for it.
+
+A feature may be composed differently by multiple pages or domains, so keep it agnostic of the specific page, layout, or domain hosting it. Expose props, callbacks, or handles and let the consuming composition layer wire contextual behavior.
 
 ### Cross-feature dependencies
 
@@ -214,7 +220,7 @@ apps/web/src/
   routes/
 ```
 
-**Layouts** — shared structural composition. May compose domains, features, design components, and lower-level code.
+**Layouts** — shared structural composition. May compose domains, features, design components, and lower-level code. A layout directory may colocate its own dedicated pieces, keeping distinct concerns (such as layout wiring and layout-owned UI) in separate files or subdirectories rather than lumping them together.
 
 ```text
 layouts/
@@ -222,6 +228,8 @@ layouts/
   authenticated/
   settings/
 ```
+
+Shared layouts are usually wired in the routing layer (for example via layout routes or route groups), much as backend middlewares are wired in routing rather than repeated inside each controller. Treat this as a default rather than a rigid rule: don't force routes into a shared layout group merely because two screens happen to look similar right now.
 
 **Pages** — route-level UI and a screen's general structure. Compose features, domains, layouts, and lower-level presentation; don't host reusable business logic. Pages play the same application-composition role as backend controllers: they assemble existing capabilities for one user-facing outcome.
 
@@ -232,7 +240,9 @@ pages/
   dashboard/
 ```
 
-**Routes** — own routing logic: route definitions, loading and route-input validation, redirects, guards, and route-specific orchestration. In file-based routing, they also contain the framework-required entry module. That convention does not make the route module the default owner of a screen's general structure or composition.
+A page may be a single file or a multi-file directory (`pages/{page}/`) owning its page-only sections, copy, static sample files, and local helpers; extract into `features/` only the capabilities worth owning independently. Pages normally leave shared layouts to routing, applying a layout directly only when it is specific to that page or depends on page-loaded data.
+
+**Routes** — own routing logic: route definitions, shared layout wiring, loading and route-input validation, redirects, guards, and route-specific orchestration. In file-based routing, they also contain the framework-required entry module. That convention does not make the route module the default owner of a screen's general structure or composition.
 
 Keep a trivial route module intact when extracting a page would add indirection without a boundary. When the screen's structure or composition becomes substantial, put it in `pages/` and let the route handle the routing work around it. Follow a framework or repository convention that deliberately combines the two.
 
@@ -258,9 +268,11 @@ The pattern generalizes. Identify what the runtime requires as an entry point, a
 
 A composition layer holds the units named by that layer; the application entry point assembles those units into the running program. For example, commands belong in `commands/`, while the program that selects and runs commands belongs at the CLI entry point. Apply the same distinction wherever a runtime has both named units and a bootstrapping entry point.
 
-### Watch the word "services"
+### Watch top-level kind folders
 
 Backend code often calls its business layer `services/`, but here `services/` is a technical subdirectory _inside_ a feature (`features/users/services/`) — owned by the feature, not a top-level composition layer. Don't create `apps/api/src/services/` as a general home for business logic; that's the feature layer wearing a different name.
+
+The same caution applies to other kind-named folders (`types/`, `utils/`, `hooks/`, `components/`): they can make sense at a root when the package or app scope is narrow and unlayered, but in a layered codebase don't let them become loose top-level dumping grounds alongside conceptual layers.
 
 ---
 
@@ -288,8 +300,8 @@ Conversely, genuinely reusable code shouldn't be duplicated or artificially boun
 
 **`feature` vs `domain`** — capability vs context. "Managing users" is a feature. "The admin dashboard, which manages users this particular way" is a domain. If it describes _what_ the app does, it's a feature; if it describes _where or for whom_, it's a domain.
 
-**`ui` vs `design`** — provenance and level. Vendor/generated primitives are `ui`. Blocks you own that express the app's visual language are `design`.
+**`ui` vs `design`** — provenance and level. Vendor/generated primitives stay stock in `ui`. App-owned visual blocks and styled wrappers over `ui` belong in `design`.
 
-**`lib` vs feature-owned integration** — generic setup and adapters are `lib`; specific calls that encode app behavior belong to the feature or domain making them.
+**`lib` vs feature-owned integration** — reusable library bindings and setup are `lib`; app-specific calls or adapters implementing a feature's own contract belong to the feature or domain owning them.
 
 **Any layer vs "it's shared now"** — multiple consumers do not make domain logic generic. A user-specific rule called from three places is still user-specific; it belongs to `features/users` with the callers importing it.

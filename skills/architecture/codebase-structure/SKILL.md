@@ -1,6 +1,6 @@
 ---
 name: codebase-structure
-description: Where code belongs in a codebase — architectural layers, file and folder naming, imports and barrels, package boundaries. Use when adding, moving, or renaming files; building a page, screen, or route; scaffolding a feature or package; or reviewing structure, even if conventions aren't mentioned.
+description: Where code belongs in a codebase — architectural layers, file and folder naming, imports and barrels, package boundaries. Use before creating, moving, or renaming files or directories; scaffolding an app, package, feature, page, route, integration, or UI component; or planning or reviewing structure, even if conventions aren't mentioned.
 ---
 
 # Codebase Structure
@@ -8,6 +8,8 @@ description: Where code belongs in a codebase — architectural layers, file and
 ## Precedence — read this first
 
 **Existing standards supersede this guide** — highest priority first: mandatory organization policies, the repo's own standards, the framework's, and the language's. This covers everything here, including rules stated firmly and ones argued on quality grounds.
+
+Framework conventions here mean what the framework or tool actually requires (route files, config filenames, generator output) — not arbitrary starter-template layouts for your own application code.
 
 Follow the established standard and leave existing code alone. Refactor toward this guide only when explicitly asked to.
 
@@ -54,12 +56,13 @@ The distinction, when both are present: `apps/` holds deployables, `packages/` h
 
 Work through these in order. Stop as soon as the answer is clear.
 
-1. **What is this code's responsibility?** Not "what is it" (a hook, a util, a component) — what job does it do?
-2. **What concepts does it need to know about?** If it knows about users, orders, or auth, it cannot live in a generic layer. Awareness of business concepts is the single strongest placement signal.
-3. **Who is its narrowest legitimate owner?** The feature, domain, or app that the responsibility actually belongs to.
-4. **Is it genuinely reused across that owner's boundary?** Not "could it be" — is it, now?
-5. **Pick the layer** using the table below.
-6. **Only then** decide whether it stays colocated, moves to a shared layer, becomes a submodule, or becomes a package.
+1. **Split multi-part work by responsibility first.** One ticket or topic rarely belongs in a single folder. Separate library bindings, reusable capabilities, shared building blocks, and screen or layout composition, then place each part independently.
+2. **What is this code's responsibility?** Not "what is it" (a hook, a util, a component) — what job does it do?
+3. **What concepts does it need to know about?** If it knows about users, orders, or auth, it cannot live in a generic layer. Awareness of business concepts is the single strongest placement signal.
+4. **Who is its narrowest legitimate owner?** The page, layout, feature, domain, or app that the responsibility actually belongs to.
+5. **Is it genuinely reused across that owner's boundary?** Not "could it be" — is it, now?
+6. **Pick the layer** using the table below.
+7. **Only then** decide whether it stays colocated, moves to a shared layer, becomes a submodule, or becomes a package.
 
 ## Layer quick reference
 
@@ -70,7 +73,7 @@ Work through these in order. Stop as soon as the answer is clear.
 | Bindings/adapters around an external library          | `lib`                        |
 | App-owned design-system component or visual block     | `design`                     |
 | Reusable app-level building block, no domain owner    | `foundation`                 |
-| A capability the app provides — what it can _do_      | `features/{feature}`         |
+| A reusable capability the app provides — what it can _do_ | `features/{feature}`     |
 | Context-specific composition of features              | `domains/{domain}`           |
 | App composition — frontend                            | `layouts`, `pages`           |
 | App composition — backend                             | `controllers`, `middlewares` |
@@ -83,7 +86,7 @@ Read `references/layers.md` for what each layer actually owns, and for the disti
 
 **Naming coincidence is not ownership.** A generic function whose first caller is `features/users` does not belong in `features/users`. A user-specific validator does not belong in `core/utils` because two features now call it.
 
-**Technical subdirectories are not layers.** `components/`, `services/`, `utils/`, `types/` are organizational tools inside a feature or domain. Introduce one when there's enough related code to justify it — not to fill out a template.
+**Technical subdirectories are not layers.** `components/`, `services/`, `utils/`, `types/`, `hooks/` describe kind rather than conceptual ownership. They usually belong inside the layer or unit that owns them — introduce one when there's enough related code to justify it, not to fill out a template, and don't let a top-level kind folder turn into an app-wide dumping ground alongside layers.
 
 ## Dependency direction
 

@@ -38,7 +38,7 @@ utils/
 
 **A single caller is not a reason to keep a distinct concept inline.** Usage count helps decide whether code stays with its owner or moves to a shared layer; it does not decide whether the concept deserves its own file. Extract a component, type, schema, or function when a focused file makes its responsibility easier to name, find, or understand.
 
-**Do not split files merely to enforce one export per file.** That permits cohesive sets to stay together; it does not justify combining unrelated concepts. When a file outgrows a single cohesive concept, promote it to a directory:
+**Do not split files merely to enforce one export per file.** That permits cohesive sets to stay together; it does not justify combining unrelated concepts. Conversely, don't let a single file accumulate multiple independently meaningful panels, workflows, or source definitions before splitting it along its conceptual boundaries. When a file outgrows a single cohesive concept, promote it to a directory:
 
 ```text
 constants/{api.ts,pagination.ts}
@@ -68,9 +68,11 @@ enums/status.enum.ts            ✗
 **Exception: keep a kind suffix when an external convention already establishes it.** Tooling (`vite.config.ts`, `eslint.config.ts`), test runners (`users.test.ts`), or a framework (`users.controller.ts`, `users.module.ts` in NestJS). Parity with files you don't control is worth more than the no-repeat rule:
 
 ```text
-configs/env.config.ts           ✓  matches vite.config.ts, eslint.config.ts
+test/users.test.ts              ✓  test runner convention
 controllers/users.controller.ts ✓  NestJS convention
 ```
+
+**Exception: use dunder folders (`__fixtures__/`, `__examples__/`, `__samples__/`) for source files used as data.** When a unit colocates real source-language files as sample content or fixtures — for instance so they stay type-checked, linted, or compilable alongside the codebase while consumed as data rather than runtime modules — double underscores separate them from executable code subdirectories. Reserve dunder folders for this case rather than general non-code data files.
 
 **Framework conventions always win** over anything in this guide — including naming, not just directory structure.
 
@@ -86,7 +88,7 @@ controllers/users.controller.ts ✓  NestJS convention
 
 Plural folder, singular file, **no kind suffix** — the folder is the context. The exception is a suffix an external convention already establishes (see [Naming](#naming)).
 
-These are technical subdirectories, **not layers**. They appear at whatever layer owns the code — `core/utils/`, `foundation/breadcrumbs/types/`, `features/users/enums/`. Placement follows the narrowest-owner rule from SKILL.md; the folder name says what kind of thing it is, not where it belongs.
+These are technical subdirectories, **not layers**. In a layered codebase they usually appear inside the layer or unit that owns the code — `core/utils/`, `foundation/breadcrumbs/types/`, `features/users/enums/` — rather than as loose top-level dumping grounds (though a top-level kind folder can still make sense when the scope itself is small and unlayered). Placement follows the narrowest-owner rule from SKILL.md; the folder name says what kind of thing it is, not where it belongs.
 
 **One file or a folder?** The cohesive-file rule decides it, and the answer differs by kind for a reason:
 
@@ -101,12 +103,14 @@ Subset enums spread into a parent are the composing case, so they belong in one 
 
 ```text
 apps/{app}/src/configs/
-  env.config.ts
-  db.config.ts
-  app.config.ts
+  env.ts
+  db.ts
+  app.ts
 ```
 
-`env.config.ts` reads and validates environment variables:
+Omit the `.config.` suffix inside `configs/` — the folder already gives context, and keeping `*.config.*` reserved for root tool configs (`vite.config.ts`, `eslint.config.ts`) lets lint or tool overrides stay scoped to tool files.
+
+`env.ts` reads and validates environment variables:
 
 ```ts
 const ENV = EnvSchema.parse(process.env);
@@ -115,7 +119,7 @@ const ENV = EnvSchema.parse(process.env);
 Other config files derive subsystem configuration from the validated environment, or define constant configuration:
 
 ```ts
-// db.config.ts
+// db.ts
 export const dbConfig = {
 	username: ENV.DB_USERNAME,
 	password: ENV.DB_PASSWORD,
@@ -123,14 +127,14 @@ export const dbConfig = {
 ```
 
 ```ts
-// app.config.ts
+// app.ts
 export const appConfig = {
 	name: "my-app",
 	title: "app",
 } as const;
 ```
 
-Config files define configuration, not unrelated application logic.
+Config files define configuration, not unrelated application logic. Centralizing a configuration or registry can make sense when it belongs to a single cohesive scope or feature, but avoid creating a broad app-wide registry in `configs/` that enumerates unrelated screens or domains when each owning unit can declare and export its own identifier instead.
 
 Use `satisfies` when a config object must conform to a definite shape without losing its inferred type.
 
@@ -211,7 +215,7 @@ packages/core/
 
 Neither is the default. Pick one per package and stay consistent within it — mixing both in one package is the thing to avoid.
 
-**Test helpers live with the tests, not in shipped source.** A fake, fixture, or builder used only by tests is test infrastructure; putting it in `src/` can include it in published output. Keep helpers under `test/`, or — with colocated tests — in a dedicated test-helper path or pattern excluded from build and publish output.
+**Test helpers live with the tests, not in shipped source.** A fake, fixture, or builder used only by tests is test infrastructure; putting it in `src/` can include it in published output. Keep test-only helpers under `test/`, or — with colocated tests — in a dedicated test-helper path or pattern excluded from build and publish output. (Shipped sample files that runtime code genuinely loads are not test infrastructure — colocate them with their owning unit, using a dunder folder such as `__fixtures__/` when they are source-language files as noted under [Naming](#naming).)
 
 ```text
 packages/core/test/fake-registry.ts    ✓
@@ -232,6 +236,6 @@ next.config.ts
 eslint.config.ts
 ```
 
-Framework-specific directories likewise use whatever structure the tool requires.
+Framework-specific directories likewise use whatever structure the tool requires. Distinguish those actual framework requirements from arbitrary starter-template layouts for your own application code — follow what the tool requires, not boilerplate habits a starter happens to ship.
 
 **Do not restructure tool-owned files to conform to this guide** when doing so conflicts with the tool's conventions.
