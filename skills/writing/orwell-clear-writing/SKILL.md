@@ -1,6 +1,6 @@
 ---
 name: orwell-clear-writing
-description: Draft or revise English prose using George Orwell's six rules for clear, honest writing. Use when writing or editing documentation, READMEs, PR or review summaries, reports, emails, articles, and other prose that benefits from plain language, tighter sentences, active voice, and less jargon or cliché.
+description: Draft or revise English prose using George Orwell's six rules for clear, honest writing. Use when writing or editing documentation, READMEs, PR descriptions, PR or review summaries, release notes, reports, emails, articles, or other prose.
 ---
 
 # Orwell Clear Writing
@@ -31,6 +31,7 @@ Use these tests while revising:
 
 - Replace abstractions with the person, action, object, amount, date, or decision they conceal when known; otherwise flag what is missing.
 - When drafting an explanation of an abstract or technical point, add a concrete example (label any illustrative figures as examples).
+- Rule 3 ("cut a word out") applies to whole sentences and redundant comments too: when revising code comments or docs, delete prose that adds no new information before tightening what remains.
 - Cut empty openings, duplicated qualifiers, filler transitions, and double negatives (`not un-`) when plain wording keeps the same meaning and degree.
 - Prefer a verb over a noun built from one: write "decided" rather than "made a decision."
 - Change passive voice only when the actor is known and matters to meaning or accountability. Retain it when the actor is unknown, irrelevant, deliberately protected, or the receiver of the action is the focus.

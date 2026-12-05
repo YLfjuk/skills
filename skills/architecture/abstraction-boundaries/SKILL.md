@@ -1,6 +1,6 @@
 ---
 name: abstraction-boundaries
-description: Design and review code abstractions without premature generalization, leaky boundaries, or special-case-heavy generic layers. Use when extracting shared code, introducing interfaces or generic parameters, designing reusable APIs or plugin systems, deciding responsibility ownership across boundaries, or reviewing an abstraction whose concrete assumptions may be leaking through.
+description: Design and review code abstractions without premature generalization, leaky boundaries, or special-case-heavy generic layers. Use when creating or modifying helpers, utilities, or wrappers, deciding whether to inline or extract/export code, deciding caller-vs-utility responsibility ownership, introducing interfaces or generic parameters, designing reusable APIs or plugin systems, or reviewing an abstraction whose concrete assumptions may be leaking through, even if abstractions aren't mentioned.
 ---
 
 # Abstraction Boundaries
@@ -68,7 +68,7 @@ Litmus test: does a caller following the contract need to identify the implement
 
 ### Keep responsibilities distinct
 
-Give each boundary a clear, narrow job. When a model or module represents one concern, do not absorb adjacent responsibilities—such as execution, orchestration, or presentation—into it merely because callers often use them together.
+Give each boundary a clear, narrow job. When a model or module represents one concern, do not absorb adjacent responsibilities—such as execution, orchestration, or presentation—into it merely because callers often use them together. Conversely, once a boundary owns a concern, let it own the whole job rather than having callers bypass it to assemble part of the same output themselves.
 
 Avoid pushing choices or metadata down into lower-level inputs just because a later step will need them. Pass or combine stage-specific data at the boundary that owns that step.
 

@@ -68,7 +68,7 @@ lib/
 
 `lib` owns reusable third-party coupling and provides app-friendly abstractions and cross-cutting mechanisms over external libraries. It is not a catch-all for pure language utilities with no external library (those belong in `core`).
 
-**This does not mean all use of a library lives here.** Reusable integration goes in `lib`; application-specific usage goes with the feature or domain that owns the behavior:
+**This does not mean all use of a library lives here.** Reusable integration goes in `lib`; application-specific or single-owner wiring goes with the unit that owns it:
 
 ```text
 lib/query/                 # query client setup, generic utilities
@@ -302,6 +302,6 @@ Conversely, genuinely reusable code shouldn't be duplicated or artificially boun
 
 **`ui` vs `design`** — provenance and level. Vendor/generated primitives stay stock in `ui`. App-owned visual blocks and styled wrappers over `ui` belong in `design`.
 
-**`lib` vs feature-owned integration** — reusable library bindings and setup are `lib`; app-specific calls or adapters implementing a feature's own contract belong to the feature or domain owning them.
+**`lib` vs owner-specific integration** — reusable library bindings and setup are `lib`; app-specific calls or adapters implementing a unit's own contract belong to the unit owning them.
 
 **Any layer vs "it's shared now"** — multiple consumers do not make domain logic generic. A user-specific rule called from three places is still user-specific; it belongs to `features/users` with the callers importing it.

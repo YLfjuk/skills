@@ -1,28 +1,28 @@
 ---
 name: documentation
-description: Write, review, and organize project documentation, including READMEs, guides, product comparisons, release notes, code comments, TSDoc/JSDoc, and public API reference. Use when editing documentation or comments, writing comparison content, reviewing a diff that touches them, or deciding what to document and where it belongs.
+description: Write, review, and organize project documentation, including READMEs, guides, product comparisons, release notes, PR descriptions, internal notes, code comments, TSDoc/JSDoc, and public API reference. Use when writing or editing documentation, PR descriptions, notes, or code that adds comments or doc comments, writing comparison content, reviewing a diff that touches them, or deciding what to document and where it belongs, even if documentation isn't mentioned.
 ---
 
 # Documentation
 
-Write the explanation the reader needs at the place they need it. Document useful intent, behavior, constraints, and usage. Do not write prose for what names, types, and straightforward code already show.
+Write the explanation the reader needs at the place they need it, and **default to no comment** when names, types, and straightforward code already communicate the behavior. Document only non-obvious intent, contracts, constraints, and usage.
 
 ## Choose the reference
 
-Read only the references relevant to the task. Their scopes overlap when public API comments feed a generated reference or a user guide demonstrates an API.
+Read every reference that matches the files you are touching before writing or reviewing. Their scopes overlap when public API comments feed a generated reference or a user guide demonstrates an API.
 
-* [Code documentation](references/code.md): comments on public or internal symbols, implementation comments, configuration, and module headers.
-* [API documentation](references/api.md): supported public interfaces, generated reference, and required `@since` tags. For source comments, also read the code reference.
-* [External documentation](references/external.md): READMEs, guides, announcements, release notes, changelogs, CLI documentation, examples, and interactive documentation.
-* [Comparison content](references/comparison-content.md): product or tool comparisons, "X vs Y" pages, alternatives, and "best tools" roundups. Use for comparisons that help readers choose, not ordinary before/after release descriptions.
+* Touching source, markup, stylesheet, or configuration comments → read [Code documentation](references/code.md).
+* Touching supported public interfaces, generated API reference, or `@since` tags → read [API documentation](references/api.md) (and [Code documentation](references/code.md) for source comments).
+* Touching READMEs, guides, announcements, blog posts, release notes, changelogs, CLI docs, or PR descriptions → read [External documentation](references/external.md).
+* Writing product or tool comparisons, "X vs Y" pages, alternatives, or "best tools" roundups → read [Comparison content](references/comparison-content.md) (not for ordinary before/after release descriptions).
 
 ## Shared rules
 
 ### Add information the reader cannot easily infer
 
-Use the minimum explanation that preserves useful meaning. Describe consumer contracts for symbols, and reasons or failure consequences for maintainers. A symbol's consumers include code that uses it within the repository. Explain implementation mechanics only when they matter to usage or safe changes.
+**Default to no comment.** Most symbols—especially internal modules, UI components, props, hooks, small helpers, constants, and stylesheet or config entries whose names, types, and nearby lines already explain them—need no doc comment or inline comment. Exporting a symbol across files within an app does not earn summary prose. Add a comment only when it supplies a non-obvious contract, invariant, or failure consequence that the code itself leaves unclear; explain implementation mechanics only when they matter to usage or safe changes.
 
-Avoid tautological explanations that restate a name, signature, type, nearby code, or an earlier sentence without adding meaning. Start with the non-obvious fact instead of opening with a definition or topic sentence that paraphrases the subject. Do not narrate control flow or logic branches step by step, translate types into prose, or pad documentation with excessive detail—such as internal mechanics, unrequested background, or repetitive boilerplate—that obscures what the reader needs. Judge redundancy against what the intended reader can see and reasonably understand. External docs may need a plain-language summary to stand alone, teach an unfamiliar concept, or emphasize a consequential constraint. Generated API reference already shows names, signatures, and types, so being exported does not justify summary prose unless a symbol introduces a genuinely unfamiliar domain concept. When revising existing documentation, cut redundant prose before rewording what remains.
+Avoid tautological explanations that restate a name, signature, type, nearby code, or an earlier sentence without adding meaning. Start with the non-obvious fact instead of opening with a definition or topic sentence that paraphrases the subject. Do not narrate control flow, JSX/markup, styles, or return fields step by step, translate types into prose, or compress a tautology into a crisp one-liner instead of deleting it. Judge redundancy against what the intended reader can see and reasonably understand. External docs may need a plain-language summary to stand alone, teach an unfamiliar concept, or emphasize a consequential constraint. Generated API reference already shows names, signatures, and types, so being exported does not justify summary prose unless a symbol introduces a genuinely unfamiliar domain concept. When revising existing documentation or comments, delete redundant prose completely before rewording what remains.
 
 If confusing code is the only reason a comment is needed, first consider clearer names, types, control flow, or structure. Keep warnings about non-obvious behavior even when the code is otherwise clear.
 
@@ -47,7 +47,7 @@ Keep work-specific investigation, reconciliation passes, and unreleased branch h
 
 When a repository separates `docs/` from `notes/` (or an equivalent internal-notes area), split maintained documentation (external or internal) from working notes:
 * **`docs/`** holds curated, maintained documentation—external or internal (user-facing guides, reference, or maintained maintainer and architecture docs)—kept current with the codebase.
-* **`notes/`** holds working maintainer records—design proposals, planning docs, research, and scoped specifications—not an unstructured dumping ground. Give each note a clear purpose and scope, keep raw scratchpads, session transcripts, and PR play-by-plays out of `notes/`, and keep notes self-contained and local to the repository rather than acting as thin proxies to external trackers. Prefer updating or consolidating an existing note over creating overlapping files. Once work lands, graduate lasting contracts, architecture, and operating guidance into maintained docs or code comments and prune or mark superseded plans so stale notes do not read like current truth.
+* **`notes/`** holds working maintainer records—design proposals, planning docs, research, and scoped specifications—not an unstructured dumping ground. Give each note a clear purpose and scope, and keep raw scratchpads, session transcripts, PR play-by-plays or PR-summary mirrors, directory/file-tree inventories, and copies of repository conventions or skills out of `notes/`. Keep notes self-contained and local to the repository rather than acting as thin proxies to external trackers, and prefer updating or consolidating an existing note over creating overlapping files. Once work lands, graduate lasting contracts, architecture, and operating guidance into maintained docs or code comments and prune or mark superseded plans so stale notes do not read like current truth.
 
 Follow the project's existing source of truth. If an issue is the canonical requirement or decision record, link to it rather than creating a competing specification. Otherwise use the existing notes or specification area. Create a new structure only when the project needs one.
 

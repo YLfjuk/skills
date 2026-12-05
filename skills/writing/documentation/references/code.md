@@ -9,15 +9,15 @@ Choose by what the comment describes, not whether the symbol is exported:
 * A doc comment describes a symbol's non-obvious behavior, guarantees, or contract for code that uses it.
 * A regular comment explains the reason or constraint behind a particular line or block.
 
-Internal functions, types, and constants may have doc comments under the same rules as public symbols. Their consumers are the code elsewhere in the repository that uses them.
+**Default to no comment.** A symbol whose name, type, and visible implementation already communicate its behavior needs no explanatory doc comment, exported or not; keep only required metadata tags such as `@since`. Regular comments must likewise add information beyond the code.
 
-A symbol whose name and type already communicate its behavior needs no explanatory doc comment, exported or not; keep only required metadata tags such as `@since`. Regular comments must likewise add information beyond the code.
+Internal functions, types, components, props, hooks, and constants *may* carry doc comments only when they have a non-obvious contract that callers elsewhere in the repository would otherwise miss—being imported by another file inside a private app does not justify summary doc comments on self-explanatory symbols.
 
 ## Document symbols
 
 Describe the caller-visible contract—behavior, guarantees, defaults, preconditions, errors, side effects, and usage constraints—where the signature leaves them unclear. Explain implementation details only when they affect that contract, and do not narrate the function body, walk through logic branches step by step, or restate parameter, union, or return types in prose. Do not mechanically fill out every possible field.
 
-Start directly with the non-obvious contract, default, unit, or edge case—even if that leaves a single short phrase. Do not open with a definition or topic sentence that paraphrases the symbol's name, parameters, or fields before stating the real constraint.
+Start directly with the non-obvious contract, default, unit, or edge case—a single short phrase is fine *only* when that phrase carries genuinely non-obvious information. Do not open with a definition or topic sentence that paraphrases the symbol's name, parameters, rendered output, or fields, and never compress a tautology into a punchy one-liner instead of deleting it. Short and well-written does not make a redundant comment worth keeping.
 
 For each sentence or tag description, ask what a reader learns beyond the symbol's name, signature, enclosing type, and nearby documentation. "The user ID" adds nothing to `userId: string`, and "Returns null when not found, otherwise returns the record" adds nothing to `findUser(id: string): User | null`. Generated API reference already displays names, signatures, and types, so being exported does not justify summary prose. Document only missing semantics that matter to the reader. If nothing non-obvious remains, delete the prose completely—leave no comment, or retain only required metadata such as `/** @since @next */`.
 
@@ -38,7 +38,7 @@ Follow established doc-comment formatting and tag usage. For public API boundari
 
 ## Explain implementation constraints
 
-Comment workarounds, ordering requirements, compatibility constraints, unusual values, or redundant-looking guards when a reader could otherwise change them and break behavior. State the local failure and enough of its cause to make the constraint understandable. Do not write inline comments that merely narrate what the next branch, loop, pass, or assignment already shows; comment only an invariant the code does not make visible, such as why one step must finish before the next starts.
+Comment workarounds, ordering requirements, compatibility constraints, unusual values, or redundant-looking guards when a reader could otherwise change them and break behavior. State the local failure and enough of its cause to make the constraint understandable—in the fewest words that preserve the warning, rather than two sentences when a brief phrase suffices. Do not write inline comments that merely narrate what the next branch, loop, pass, assignment, JSX block, stylesheet rule, or short wrapper already shows; comment only an invariant the code does not make visible, such as why one step must finish before the next starts.
 
 ```ts
 // Keep these requests sequential; the upstream service only guarantees
@@ -52,9 +52,9 @@ Comment workarounds, ordering requirements, compatibility constraints, unusual v
 
 Explain the current constraint, rather than development history such as "deferred to a later pass" or "revised from the earlier approach".
 
-### Configuration
+### Declarative and configuration files
 
-Leave self-describing configuration entries bare. Explaining a flag or rule's general meaning does not explain a local decision.
+Leave self-describing configuration and declarative entries bare. Explaining a flag's general meaning or restating what a rule directly declares does not explain a local decision.
 
 Comment locally surprising choices or entries whose modification would break something. For example, if a tool replaces its default plugin set when any plugin is listed:
 
@@ -76,10 +76,11 @@ Required license notices and tooling directives are exempt from this default. Co
 
 ## Review
 
-Evaluate every comment beside the declaration and code it annotates, not in isolation. During a revision pass, cut redundant sentences and whole comments before rewording what remains, and never expand unnecessary prose to satisfy style preferences.
+Evaluate every comment beside the declaration and code it annotates, not in isolation. During a revision pass, apply a deletion test to every comment you added or kept: *if I delete this comment, what hidden bug, invariant, or non-obvious contract becomes harder to know?* If nothing, delete it completely rather than shortening it into a crisp one-liner. Never expand unnecessary prose to satisfy style preferences.
 
 Apply the shared review in [SKILL.md](../SKILL.md), then check:
 
+* Does every remaining comment pass the deletion test rather than merely sounding concise?
 * Does the comment form match its subject rather than the symbol's visibility?
 * Does each sentence and tag description add information beyond the name, types, control flow, surrounding context, and other prose, without opening with a redundant topic sentence?
 * Does each workaround retain the warning needed to prevent a harmful change?

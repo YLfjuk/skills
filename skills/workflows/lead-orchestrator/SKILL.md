@@ -143,6 +143,7 @@ Maintain a durable checkpoint outside installed skills and unrelated target chec
 ### Merge and release gates
 
 - **Default:** Await the user's own review and explicit merge permission. Neither reviewer approval, a readiness score, green checks, nor "continue" authorizes merging. Under this default, do not merge, approve on the user's behalf, enable auto-merge, or permit another team to do so.
+- **Branch sync vs host merge:** Distinguish local branch synchronization (updating a dependent branch from its base and pushing) from merging a PR/MR on the host. Ambiguous instructions, stacked PR chains, or any indication that any review is still pending never authorize merging or closing a PR/MR on the host — sync locally or confirm first.
 - **Explicit exceptions or standing permission:**
   - Record the exact request, reviewed head or scope, and conditions. Permission for one request does not transfer to another.
   - Any externally observable change to public contracts or types, or any substantive change to behavior or design, invalidates prior human review or conditional merge or release permission unless the authorization explicitly covers it.

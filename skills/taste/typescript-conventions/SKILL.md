@@ -134,8 +134,9 @@ type SubValue = (typeof SubValues)[number];
 A consistent mapping between two domains — enum to label, status to color, DB value to UI value.
 
 - **Name** — `camelCase`, `yByX`, read as **y = f(x)**: `colorByStatus` maps a status to a color.
-- **Type** — `Record<X, Y>`. Keys are the input (`x`), values the output (`y`).
-- **Never type-cast.** Use `as const satisfies`, which checks exhaustiveness while keeping literal inference.
+- **Form** — plain object literal over `Map` for static compile-time mappings (reserve `Map` for dynamic runtime entries or non-string/symbol keys).
+- **Type** — `Record<X, Y>` for exhaustive mappings, or `Partial<Record<X, Y>>` when only a subset of keys applies. Keys are the input (`x`), values the output (`y`).
+- **Never type-cast.** Use `as const satisfies`, which checks key/value contracts while keeping literal inference.
 
 ```ts
 const colorByStatus = {
@@ -200,7 +201,7 @@ log((error as Error).message);
 log(error!.message);
 ```
 
-A cast tells the compiler to stop checking; `satisfies` and guards keep it checking. When a cast feels necessary, the type is usually wrong somewhere upstream. In the rare low-level generic or overload implementation where TypeScript genuinely cannot verify a sound return type, isolate the narrowest possible assertion behind that helper boundary and explain why it holds.
+A cast tells the compiler to stop checking; `satisfies` and guards keep it checking. Prefer `satisfies` (with `as const` when literal inference matters) on values that must conform to a contract, so mismatches fail at declaration rather than at a distant call site. When a cast feels necessary, the type is usually wrong somewhere upstream. In the rare low-level generic or overload implementation where TypeScript genuinely cannot verify a sound return type, isolate the narrowest possible assertion behind that helper boundary and explain why it holds.
 
 `Object.entries()` is a common trap here — it widens keys to `string` even on a typed record, and the reflex is `as` at every call site. Prefer iterating a typed key collection (such as `Object.values(Status)`) instead; only wrap `Object.entries()` in a typed helper when runtime enumerable keys are guaranteed to match the declared key set.
 
@@ -241,6 +242,7 @@ type ValueOf<TObject> = /* ... */;         // ❌ says nothing T didn't
 Annotate when:
 
 - the return type is a **discriminated union** — inference tends to collapse or widen the cases;
+- **consumers expect a shared output contract** — reuse an existing domain type (or export a named return type) instead of duplicating an inline object type at call sites;
 - **inference gets it wrong** or produces something unusable;
 - it's **library code**, where an explicit signature is part of the contract and worth being in the reader's face;
 - **`isolatedDeclarations` is enabled**, which requires it.
@@ -321,6 +323,8 @@ This applies anywhere a branch can exit — guard clauses in functions, `continu
 ## Exports
 
 **Named exports only.** The exception is where a framework requires a default — Next.js pages and layouts, config files, and similar tool-owned files.
+
+**Export only what has an external caller.** Do not `export` constants, helpers, or types used in only one file (and inline trivial single-use values directly in their sole scope unless naming them clarifies complex logic). Conversely, extract repeated inline literals or option objects within a module into a local constant rather than duplicating them.
 
 ```jsonc
 // e.g. eslint (or equivalent linter rule)

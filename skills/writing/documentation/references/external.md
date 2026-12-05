@@ -8,7 +8,7 @@ Help readers understand what the product does, start using it, complete common t
 
 Group information around goals and workflows. Do not mechanically create one page per source file, internal module, class, feature, or command. A separate page should help users find or complete something.
 
-Introduce a concept with a short explanation and a concrete example. Follow with important variations, then link to detailed reference as needed. Keep advanced functionality discoverable without forcing new users through it.
+Introduce a concept once in its canonical home with a short explanation and a concrete example, and link to it from adjacent overview, concept, or announcement pages rather than repeating the same introductory pitch verbatim across pages. Follow with important variations, then link to detailed reference as needed. Keep advanced functionality discoverable without forcing new users through it.
 
 ## Separate guides from reference
 
@@ -28,7 +28,7 @@ When the project provides a browser runner, playground, or terminal, make exampl
 
 ## Announcements
 
-Select what matters to the intended audience. Explain what is available, why it is useful, and what readers can do next. Make preview status, availability limits, or required action clear. Link to documentation for usage and to release notes or the changelog for the detailed change record.
+Select what matters to the intended audience. Explain what is available, why it is useful, and what readers can do next, leaving out internal site or docs-plumbing mechanics unless the site itself is the subject. Make preview status, availability limits, or required action clear. Link to documentation for usage and to release notes or the changelog for the detailed change record.
 
 Write for the channel and occasion. An announcement can introduce an upcoming feature when its status is explicit; documentation should distinguish available behavior from planned work. Keep review history and validation logs in the work record.
 
