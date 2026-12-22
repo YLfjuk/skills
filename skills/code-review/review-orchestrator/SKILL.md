@@ -57,7 +57,7 @@ Use this workflow when asked to orchestrate or coordinate code reviewers. Own th
 
 - Include each selected role's full instructions in its brief, including any assessment or follow-through procedure.
 - Track per reviewer instance: instance ID, role, approval/launch state (`proposed` / `approved` / `launched`), reviewed head, scope, model, execution ID, status, unresolved findings, and processed host events.
-- Keep a durable per-request checkpoint through available app storage or a user-local file outside the installed skill and reviewed checkout. Include per-instance approval/launch state, posting mode (`live` / `staged` / `read-only`) and staging approval state, posting ownership, monitor registration IDs and coverage, pending role proposals, and any user-thread resolution authorizations and exclusions. Reconstruct visible state from host history if a checkpoint is unavailable, and re-confirm private state (approvals, exclusions, staged drafts, and monitor registrations) before resuming affected actions.
+- Keep a durable per-request checkpoint through available app storage or a user-local file outside the installed skill and reviewed checkout (defaulting to `~/.config/review-orchestrator/checkpoints/` when no other location is configured). Include per-instance approval/launch state, posting mode (`live` / `staged` / `read-only`) and staging approval state, posting ownership, monitor registration IDs and coverage, pending role proposals, and any user-thread resolution authorizations and exclusions. Reconstruct visible state from host history if a checkpoint is unavailable, and re-confirm private state (approvals, exclusions, staged drafts, and monitor registrations) before resuming affected actions.
 - One completed instance does not complete other instances of its role.
 - Do not claim active monitoring before registration succeeds.
 
@@ -94,7 +94,7 @@ Use this workflow when asked to orchestrate or coordinate code reviewers. Own th
   - **1:** Serious concerns
   - **5:** Mixed evidence or meaningful gaps
   - **10:** Strong evidence with no material concerns found
-- Give a brief evidence-based reason and any remaining concern for each score. For any score below 10, explicitly state whether the gap reflects open defects, bounded verification limits, or both.
+- Give a brief evidence-based reason and any remaining concern for each score. For any score below 10, state the concrete defect or gap inline and clarify whether it reflects open defects, bounded verification limits, or both.
 - Mark relevant criteria with insufficient evidence as `unknown` rather than inventing a score or omitting the uncertainty.
 - Passing CI alone does not justify high scores across criteria. Mark pending assessments explicitly.
 - Do not infer coverage from a role's name or average reviewer scores; reconcile disagreements against the evidence and expose unresolved disagreement.

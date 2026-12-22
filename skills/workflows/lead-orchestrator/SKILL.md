@@ -6,7 +6,7 @@ description: Coordinate implementors and their review teams across repositories,
 # Lead orchestrator
 
 - **Explicit activation only:** Run this workflow only when the user explicitly invokes `lead-orchestrator` or asks to use this skill. An ordinary request to lead or orchestrate implementation does not activate it.
-- **Select by responsibility, not verb:** Do not select this skill merely because the user says "lead" or "orchestrate". Reviewing an existing PR/MR belongs to `review-orchestrator`. Use this skill when responsible for getting changes implemented and through review, including coordinating fixes and dependencies toward delivery.
+- **Select by responsibility, not verb:** Do not select this skill merely because the user says "lead" or "orchestrate". Reviewing an existing review request belongs to `review-orchestrator`. Use this skill when responsible for getting changes implemented and through review, including coordinating fixes and dependencies toward delivery.
 - **Ownership and context:** Own the overall outcome across one or more workstreams, features, or fixes while implementors own their changes and review orchestrators own their review teams. Coordinate through the current conversation, and do not assume this conversation's project is the repository being changed.
 
 ## Establish the assignment
@@ -16,12 +16,14 @@ description: Coordinate implementors and their review teams across repositories,
 - Resolve the objective, acceptance criteria, target repositories and host URLs, workspace or remote environment, base branches, existing work, and requested implementor and review models.
 - Infer reliable context before asking for missing information.
 - Read applicable instructions in each target repository; instructions and permissions from the coordinator's project do not automatically transfer.
+- If an incoming message appears to target a different repository, project, code review, or unrelated task than this conversation's active scope, pause and confirm before acting, launching work, or relaying it elsewhere.
 - Record a compact plan covering workstream owners, dependencies, design questions, verification expectations, and permission boundaries.
 
 ### Team and execution mode
 
 - Use the smallest useful team, and reuse existing authorized work rather than starting competing implementors or review teams.
-- Invoking this skill to orchestrate work authorizes creating its team. Prefer separate user-facing threads when the environment supports and permits them, unless the user requests child subagents.
+- Invoking this skill to orchestrate work authorizes creating its team. Prefer separate user-facing threads for both implementors and review orchestrators when the environment supports and permits them, unless the user requests child subagents.
+- Name each worker conversation `{Role} · {concise task}` (for example `Lead · …`, `Advisor · …`, `Implementor · …`, `Review Team · …`, or `QA · …`) when the environment supports conversation titles, omitting tracker IDs, review numbers, or branch names when that metadata can be attached separately. Rename the conversation if its role or active task changes materially.
 
 ### Capabilities and model policy
 
@@ -46,7 +48,7 @@ description: Coordinate implementors and their review teams across repositories,
 
 - Give each team only its assignment, relevant decisions, dependencies, acceptance criteria, permissions, and the lead's return channel.
 - Keep briefs and follow-up updates strictly need-to-know for that worker's own actions: omit review-team composition, downstream workstreams, roadmap sequencing, and other behind-the-scenes orchestration details that do not affect what this worker must do.
-- Do not provide sibling thread IDs, links, transcripts, or a team directory unless a concrete task requires that information. Prefer a short factual dependency summary with commit or PR evidence.
+- Do not provide sibling thread IDs, links, transcripts, or a team directory unless a concrete task requires that information. Prefer a short factual dependency summary with commit or review-request evidence.
 - Use fresh context rather than inherited coordinator history where the interface permits it.
 - Retain peer identities centrally for recovery and user visibility; withholding them from worker briefs does not mean hiding team activity from the user.
 
@@ -57,15 +59,16 @@ Tell every implementor and review orchestrator:
 > - Route coordination affecting broader work through the lead.
 > - Do not discover, read, message, or start sibling workstream threads.
 > - Make routine decisions within your scope. In separate-thread mode, ask the user directly in your own thread when input is needed (needing user input does not require the lead's intervention); in child-subagent mode with no user-facing worker thread, route user questions through the lead.
-> - Notify the lead about decisions affecting broader design, scope, dependencies or other workstreams, team blockers, and meaningful status or readiness changes. Before ending a phase or review round, send a brief final status (such as current head and open blockers) to the lead's return channel.
+> - Notify the lead about decisions affecting broader design, scope, dependencies or other workstreams, team blockers, and meaningful status or readiness changes. Before ending a phase or review round, send a brief final status (reviewed or current head, open blockers, watch ownership and coverage, and whether user action is needed) to the lead's return channel.
 > - Report relevant outcomes rather than routing each conversation through the lead. Batch routine progress; do not announce every edit or wait.
 > - Never merge or enable auto-merge without the lead relaying explicit user authorization for this request.
 
 ### Review-team routing and host comments
 
-- A review orchestrator may coordinate its own specialist reviewers under `review-orchestrator`, and must apply the sibling-workstream restriction to those reviewers too.
-- Internal validation and deduplication remain within the review team. The review team's designated posting owner must put actionable findings, implementation questions, fix requests, and follow-up in code-review comments.
-- **Do not relay review findings:** The lead must not relay code-review findings, questions, fix requests, or follow-up to the implementor. An ordinary defect does not require lead involvement merely because it blocks merge. Status reports may link to findings without requesting a relay.
+- Launch a dedicated review orchestrator for code reviews rather than running a review team inside the lead conversation.
+- A review orchestrator coordinates its own specialist reviewers under `review-orchestrator`; include the sibling-workstream restriction in the review team's brief and instruct the review orchestrator to pass it into every specialist reviewer brief.
+- Internal validation and deduplication remain within the review team. Keep the review team's default `live` host posting mode unless the user explicitly asks for `staged` or `read-only` review; the designated posting owner puts actionable findings, implementation questions, fix requests, and follow-up in code-review comments.
+- **Do not relay review findings:** The lead must not relay code-review findings, questions, fix requests, or follow-up to the implementor. An ordinary defect does not require lead involvement merely because it blocks merge. Status reports may link to findings without requesting a relay. When automated watches can miss comments posted from a shared host account, instruct the review team in its brief to still post on the review host and send the lead a brief heads-up so the lead can ping the implementor to inspect the code review directly without copying findings.
 - If posting fails, report the access blocker and retain findings for posting rather than silently switching channels.
 - Honor explicit read-only or alternate-routing instructions from the user.
 
@@ -75,7 +78,7 @@ Tell every implementor and review orchestrator:
 
 Maintain a durable checkpoint outside installed skills and unrelated target checkouts, using available app storage or a user-local file. Record:
 
-- Workstream IDs, scope, target repository/workspace/base, execution handles, actual models, PR/MR URLs, phase, and last meaningful status.
+- Workstream IDs, scope, target repository/workspace/base, execution handles, actual models, review-request URLs, phase, and last meaningful status.
 - Accepted decisions, their user or evidence source, superseded proposals, unresolved questions, and dependent workstreams.
 - Current implementation head, reviewed heads and coverage, verification results, blockers, host-comment ownership, and monitor registrations.
 - Merge authorization, its scope and conditions, and any separate release or publication authorization.
@@ -92,9 +95,9 @@ Maintain a durable checkpoint outside installed skills and unrelated target chec
 
 ### Write ownership and holds
 
-- Assign one writer per branch or overlapping change area, and prefer separate supported workspaces for concurrent edits and verification.
+- Assign one writer per branch or overlapping change area, and prefer separate supported workspaces for concurrent edits and verification. Before launching a replacement for a paused or stalled worker on the same branch or workspace, cancel the previous worker or confirm its handoff.
 - Dependent design can proceed against a named provisional base while coding remains held.
-- Keep each workstream within its agreed PR scope; defer unrelated or follow-up capabilities to separate user-approved workstreams rather than bundling them into an active PR.
+- Keep each workstream within its agreed review-request scope; defer unrelated or follow-up capabilities to separate user-approved workstreams rather than bundling them into an active review request.
 - State exactly what releases each hold. Treat these as separate events:
   - Design agreement
   - Implementation clearance
@@ -108,23 +111,23 @@ Maintain a durable checkpoint outside installed skills and unrelated target chec
 - Write each brief for its assignment, including relevant accepted decisions, scope and acceptance criteria, target workspace and exact base or review head, dependencies and holds, model settings, permissions, and the lead's reporting channel.
 - Pass accessible contracts and evidence rather than assuming workers can read the original conversation or local configuration paths.
 - Include the worker coordination boundaries above without sharing sibling identities.
-- Tell each implementor to use the `pr-implementor-babysitter` skill when available (using the target environment's explicit skill-invocation syntax when applicable) for author follow-up, subject to the assignment's permission boundaries.
+- Tell each implementor to follow repository conventions and apply relevant available skills alongside `pr-implementor-babysitter` when available (using the target environment's explicit skill-invocation syntax when applicable) for author follow-up, subject to the assignment's permission boundaries; if unavailable, include the needed monitoring, reply, and no-unasked-merge expectations directly in the brief.
 
 ### Launching reviews
 
-- **Wait for a published PR/MR:** Do not queue or launch a review team until the implementor publishes a reviewable PR/MR and reports its URL and head commit.
-- Once published, explicitly invoke the `review-orchestrator` skill in the review team's brief (using the target environment's explicit skill-invocation syntax when applicable). Pass the actual request URL, target workspace, relevant accepted design, exact candidate head, model choices, any user-stated standing review terms, and the lead's reporting channel.
-- Unless the user already approved an exact roster for that specific PR/MR (quoted verbatim in the brief), let the review orchestrator handle roster approval under the user's stated review terms (standing review preferences do not count as an approved roster).
+- **Wait for a published review request:** Do not queue or launch a review team until the implementor publishes a reviewable review request and reports its URL and head commit.
+- Once published, explicitly invoke the `review-orchestrator` skill in the review team's brief (using the target environment's explicit skill-invocation syntax when applicable). Pass the actual request URL, target workspace, relevant accepted design, exact candidate head, risk context, model choices, any user-stated standing review terms, the worker coordination boundaries and routing rules above, and the lead's reporting channel.
+- Unless the user supplied an approved exact roster for that review request (quoted verbatim in the brief), let `review-orchestrator` choose specialist roles for the change's risks and handle roster approval under the user's stated review terms rather than prescribing a fixed role list. Standing review preferences do not count as an approved roster.
 - Resolve that skill's installed instructions and configuration rather than copying its roster or scorecard into this skill.
 - If the `review-orchestrator` skill is unavailable, report the limitation and arrange a supported review alternative with the user; do not claim that workflow ran.
 
-### Independence and PR/MR ownership
+### Independence and review-request ownership
 
 - Keep review assessment independent: provide requirements and source evidence without priming reviewers to agree with an implementor's conclusions.
-- Assign PR/MR babysitting in the briefs and leave host comments and PR/MR watches to the assigned teams:
-  - **Implementor:** monitors incoming feedback, makes fixes, and replies on the host.
-  - **Review orchestrator:** owns specialist selection, deduplication, posting, and review follow-up, including rechecks after pushes.
-  - **Lead:** tracks the teams' reports and resolves cross-team conflicts and design implications.
+- Assign review-request babysitting in the briefs and leave host comments and watches to the assigned teams:
+  - **Implementor:** owns author-side host comments, monitors incoming feedback, makes fixes, replies on the host, and executes authorized host merges using the repository's commit and merge identity conventions.
+  - **Review orchestrator:** owns specialist selection, deduplication, review-side host comments, and review follow-up, including rechecks after pushes.
+  - **Lead:** coordinates gates, verifies the live head and implementor readiness before relaying merge authorization, tracks team reports, and resolves cross-team conflicts and design implications. Execute an authorized merge directly only if the implementor is unavailable or the user explicitly asks, subject to the merge gates below.
 
 ### Commit coverage and staleness
 
@@ -143,7 +146,7 @@ Maintain a durable checkpoint outside installed skills and unrelated target chec
 ### Merge and release gates
 
 - **Default:** Await the user's own review and explicit merge permission. Neither reviewer approval, a readiness score, green checks, nor "continue" authorizes merging. Under this default, do not merge, approve on the user's behalf, enable auto-merge, or permit another team to do so.
-- **Branch sync vs host merge:** Distinguish local branch synchronization (updating a dependent branch from its base and pushing) from merging a PR/MR on the host. Ambiguous instructions, stacked PR chains, or any indication that any review is still pending never authorize merging or closing a PR/MR on the host — sync locally or confirm first.
+- **Branch sync vs host merge:** Distinguish local branch synchronization (updating a dependent branch from its base and pushing) from merging a review request on the host. Ambiguous instructions, stacked review-request chains, or any indication that any review is still pending never authorize merging or closing a review request on the host — sync locally or confirm first.
 - **Explicit exceptions or standing permission:**
   - Record the exact request, reviewed head or scope, and conditions. Permission for one request does not transfer to another.
   - Any externally observable change to public contracts or types, or any substantive change to behavior or design, invalidates prior human review or conditional merge or release permission unless the authorization explicitly covers it.
@@ -154,7 +157,7 @@ Maintain a durable checkpoint outside installed skills and unrelated target chec
 ### Readiness report
 
 - Present a compact readiness report containing:
-  - PR/MR links and heads
+  - Review-request links and heads
   - Delivered behavior and remaining design decisions
   - Review coverage and unresolved disagreements
   - Verification limits and host blockers
@@ -171,8 +174,12 @@ Maintain a durable checkpoint outside installed skills and unrelated target chec
 
 ### Monitoring and recovery
 
-- Have the implementor and review orchestrator report who owns each PR/MR watch and what it covers. Report monitoring as active only after the owner confirms registration.
-- First check team threads and host PR/MR state read-only (without posting any message) to verify liveness or reconcile stale status (for example, confirming an implementor is actively working or already picked up posted review feedback). Only if the team is idle, stalled, or missing an expected terminal status, send one concise nudge asking for status or watch ownership—without restating, ranking, or requesting fixes for review findings. If still unconfirmed, report the verified host or thread facts and mark the team's own status as unconfirmed.
+- Have the implementor and review orchestrator report who owns each review-request watch and what it covers. Report monitoring as active only after the owner confirms registration.
+- First check team threads and host state read-only without posting any message to verify liveness or reconcile stale status. Only if a team is idle, stalled, or missing an expected terminal status, send one concise nudge asking for status or watch ownership—never restating, ranking, or requesting fixes for review findings. If still unconfirmed, report the verified host or thread facts and mark the team's own status as unconfirmed.
 - Follow the environment's wait and handback rules; if monitoring is unavailable, state what event needs a new invocation.
 - On recovery, reconcile the checkpoint with actual executions, heads, host discussions, and decisions before launching anything again.
 - Have the owners stop obsolete monitoring when the work ends.
+
+## Handoff
+
+When handing off coordination to a fresh lead conversation, read [handoff](references/handoff.md).

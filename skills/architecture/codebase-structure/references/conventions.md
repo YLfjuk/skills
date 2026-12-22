@@ -236,6 +236,6 @@ next.config.ts
 eslint.config.ts
 ```
 
-Framework-specific directories likewise use whatever structure the tool requires. Distinguish those actual framework requirements from arbitrary starter-template layouts for your own application code — follow what the tool requires, not boilerplate habits a starter happens to ship. When a generator lets you choose its output location, keep generated files clearly separated from handwritten source.
+Framework-specific directories likewise use whatever structure the tool requires. Distinguish those actual framework requirements from arbitrary starter-template layouts for your own application code — follow what the tool requires, not boilerplate habits a starter happens to ship. When a generator lets you choose its output location and its default output blends indistinguishably with handwritten code, separate generated files into their own location; keep framework-default paths when established naming conventions (such as `.gen.`) already distinguish them.
 
 **Do not restructure tool-owned files to conform to this guide** when doing so conflicts with the tool's conventions.

@@ -1,0 +1,6 @@
+interface:
+  display_name: "Retrospective audit"
+  short_description: "Audit recent work for recurring issues, hygiene, and improvements"
+  default_prompt: "Use $retro to gather evidence from recent work and propose prioritized improvements."
+policy:
+  allow_implicit_invocation: false

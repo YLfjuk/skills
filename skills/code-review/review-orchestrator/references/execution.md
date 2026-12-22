@@ -7,7 +7,6 @@
 - Use child delegation for `subagents` and separate top-level conversations for `threads`. Select the configured provider and model through a mechanism that supports them.
 - If the requested model or execution mode is unavailable, explain the limitation and apply the model selection policy or ask which execution alternative to use. Do not silently switch modes.
 - Use the configured host connection for request state and discussions. Register the review URL with the current workspace or conversation if the environment supports or requires it, and report registration failures.
-- Respect any scope, communication, or reporting-channel boundaries given in the invoking request, propagating applicable isolation boundaries into reviewer briefs and sending a brief round-end status (reviewed head, open blockers, watch ownership and coverage, and whether user action is needed) when a return channel is specified.
 
 ## Reviewer brief
 
@@ -26,7 +25,6 @@ Exact head commit to review: {SHA}
 Role instructions: {full effective role definition and procedures}
 Role metadata: {values required by the role, if any}
 Instance scope and additional instructions: {effective instance settings}
-Coordination boundaries: {scope, communication, or isolation constraints, if any}
 Available relevant skills: {resolved skill names and locations to load}
 Apply pr-review-babysitter when available (using the target environment's explicit skill-invocation syntax when applicable), subject to the posting mode and ownership below.
 Discover and apply other available skills relevant to this scope and changed code.

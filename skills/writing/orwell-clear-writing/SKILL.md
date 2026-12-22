@@ -1,6 +1,6 @@
 ---
 name: orwell-clear-writing
-description: Draft or revise English prose using George Orwell's six rules for clear, honest writing. Use when writing or editing documentation, READMEs, PR descriptions, PR or review summaries, release notes, reports, emails, articles, or other prose.
+description: Draft, revise, or review English prose using George Orwell's six rules for clear, honest writing. Use when writing, editing, or reviewing documentation, READMEs, review-request descriptions or summaries, release notes, code or doc comments, reports, emails, articles, or other prose.
 ---
 
 # Orwell Clear Writing

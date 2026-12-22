@@ -42,6 +42,8 @@ Keep changelog and changeset entries concise, simple, and scannable—often a si
 
 Use the last published behavior as evidence for what changed. Write that change directly, such as "Now prints the command twice" or "Previously stopped after the first match".
 
+Compare against each affected package's last release, and inspect existing pending changesets before adding a new one. Changesets describe what consumers receive in the next release relative to the last release (or, for a package that has not shipped yet, what its initial release includes)—not intermediate edits along a branch. When changing, fixing, or reverting unreleased work, revise, fold, or delete the existing pending entry instead of adding another changeset.
+
 Keep the release used for comparison in the pull or merge request, rather than wording such as "changes since 0.5.6" in the note. Another release may ship first; the eventual changelog heading supplies the entry's release context. Retain version numbers that users need for compatibility, affected-version ranges, or migration instructions.
 
 ### Attribute changes to affected packages

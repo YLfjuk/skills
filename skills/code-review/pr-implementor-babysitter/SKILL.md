@@ -7,13 +7,13 @@ description: Follow code reviews of authored changes, respond to review comments
 
 ## Monitoring and wake-up
 
-- **Setup:** Start after creating the review request on the host. Set up a monitor for review activity, checks, and branch updates until the request closes, merges, or the user ends the assignment.
+- **Setup:** Start after creating the review request on the host. Set up a monitor for review activity, checks, and branch updates, keeping it active across rounds until the request closes, merges, or the user ends the assignment rather than stopping between pushes or while awaiting review.
 - **Capabilities:** The skill defines what to do when invoked; it does not keep an agent running. Use available host and scheduler capabilities: prefer an event trigger for review and check activity, then a scheduled check if event triggers are unavailable. If neither is available, tell the user that follow-up requires a new invocation.
 - **Full wake-up and status inspection:** On every wake-up—even one triggered by a check or push event—and before answering status questions or reporting merge readiness, fetch and inspect the full current request state rather than relying on cached checkpoint state:
   - All unresolved review threads, reviews, and general comments (from humans, agents, and automated reviewers),
   - CI and check status,
   - Mergeability, merge conflicts, and base-branch drift.
-  Act on all new, relevant items; never let check notifications cause you to overlook open review threads.
+  Treat automated deployment or preview notices, skipped-check notices, and superseded-head check events as no-ops; act on all new, relevant items, and never let check notifications cause you to overlook open review threads.
 - **Checkpoints and self-action tracking:** Keep a durable per-request checkpoint with processed comment and review IDs, the last handled head commit, and the agent's own posted comment and resolution IDs (so unlabeled agent actions on a shared host account are not mistaken for reviewer activity). If a reliable checkpoint is unavailable, reconstruct visible state from host history and re-confirm any private or unrecorded state before acting. Ignore the agent's own comments and resolution actions as fresh triggers.
 
 ## Evaluating feedback, checks, and fixes
@@ -42,5 +42,5 @@ description: Follow code reviews of authored changes, respond to review comments
   - **Agent-authored** *(agent decided on or substantially wrote the point)*: `**Agent-authored** by {agent/model identity}.`
   - **Agent-assisted at the user's direction** *(user directed the substance and asked the agent to phrase or post it)*: `**Agent-assisted** by {agent/model identity} at the user's direction (on behalf of {user handle, if known}).`
   - This distinction depends on who directed the substance, even when posted from a shared account. Never imply a human wrote an agent comment.
-- **Host boundaries and branch sync vs host merge:** Do not merge or close a PR/MR on the host unless given unambiguous host-merge authorization for that specific request. Distinguish local branch synchronization (updating a branch from its base and pushing) from merging a PR/MR on the host; whenever instructions are ambiguous or indicate that any review is still pending, treat them as a local sync or confirm before performing any host merge.
+- **Host boundaries and branch sync vs host merge:** Do not merge or close a review request on the host unless given unambiguous host-merge authorization for that specific request. Once authorized and ready, execute the merge while following the repository's commit and merge identity conventions, never merging or bypassing branch protection unasked. Distinguish local branch synchronization (updating a branch from its base and pushing) from merging on the host; whenever instructions are ambiguous or indicate that any review is still pending, treat them as a local sync or confirm before performing any host merge.
 - **Shutdown:** When the request closes, merges, or the user ends the assignment, stop its monitor and report the final status of addressed and open feedback; if the environment cannot stop the monitor automatically, report that explicitly so the user can clean it up.
