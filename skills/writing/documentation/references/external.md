@@ -34,23 +34,26 @@ Write for the channel and occasion. An announcement can introduce an upcoming fe
 
 ## Release notes and changelogs
 
-Release notes explain the impact of a release; a changelog retains changes by version. Projects may publish the same text in both. A changeset's body should be ready for its eventual published destination, with package and version metadata handled by the project's tooling. Omit internal-only changes with no consumer-visible impact from public release notes and changesets.
+Release notes explain the impact of a release; a changelog retains changes by version. Projects may publish the same text in both. When the project uses changesets or equivalent release-note fragments, write each body ready for its eventual published destination, with package and version metadata handled by the project's tooling. Omit internal-only changes with no consumer-visible impact from public release notes and fragments.
 
 ### Describe the change
 
-Keep changelog and changeset entries concise, simple, and scannable—often a single sentence stating what changed and any required user action (such as migration or breaking-change steps). Do not turn a changeset into a release announcement, feature walkthrough, or full inventory of sub-APIs, flags, or implementation details; save narrative highlights for announcements and full option or API details for guides or reference.
+Keep changelog and release-note fragment entries concise, simple, and scannable—often a single sentence stating what changed and any required user action (such as migration or breaking-change steps). Do not turn an entry into a release announcement, feature walkthrough, or full inventory of sub-APIs, flags, or implementation details; save narrative highlights for announcements and full option or API details for guides or reference.
 
 Use the last published behavior as evidence for what changed. Write that change directly, such as "Now prints the command twice" or "Previously stopped after the first match".
 
-Compare against each affected package's last release, and inspect existing pending changesets before adding a new one. Changesets describe what consumers receive in the next release relative to the last release (or, for a package that has not shipped yet, what its initial release includes)—not intermediate edits along a branch. When changing, fixing, or reverting unreleased work, revise, fold, or delete the existing pending entry instead of adding another changeset.
+Compare against each affected package's last release, and inspect existing pending fragments (such as changesets) before adding a new one. Entries describe what consumers receive in the next release relative to the last release (or, for a package that has not shipped yet, what its initial release includes)—not intermediate edits along a branch. When changing, fixing, or reverting unreleased work, revise, fold, or delete the existing pending entry instead of adding another one.
 
-Keep the release used for comparison in the pull or merge request, rather than wording such as "changes since 0.5.6" in the note. Another release may ship first; the eventual changelog heading supplies the entry's release context. Retain version numbers that users need for compatibility, affected-version ranges, or migration instructions.
+Keep the release used for comparison in the review request, rather than wording such as "changes since 0.5.6" in the note. Another release may ship first; the eventual changelog heading supplies the entry's release context. Retain version numbers that users need for compatibility, affected-version ranges, or migration instructions.
 
 ### Attribute changes to affected packages
 
-Check how the project's changelog tooling distributes each note. Do not assume package headings restrict which changelogs receive the body. If the tool sends the complete body to every package named in frontmatter, review that whole entry for each recipient.
+Check how the project's changelog tooling distributes each note. Do not assume package headings restrict which changelogs receive the body. If the tool sends the complete body to every package listed in its metadata (such as changeset frontmatter), review that whole entry for each recipient:
 
-For each recipient, identify the consumer-visible change and check that the entire entry applies to that package's users. Split into separate entries or changesets whenever packages are affected differently—even for connected changes shipped in the same PR or feature (for example, when one package adds a library API and another exposes a command or integration built on it). Share a single entry across multiple packages only when the exact same text belongs in every recipient's changelog, such as an identical compatibility requirement or coordinated migration. Mention another package only when necessary to understand the recipient's own change, and follow dependency direction: a package may mention a package it depends on (citing a dependency API or requirement only as needed context for the recipient's own change, without describing the dependency's release), never a downstream consumer package that depends on it or unrelated APIs, flags, or behavior from another package.
+* Identify each recipient's consumer-visible change and check that the entire entry applies to that package's users.
+* Split into separate entries whenever packages are affected differently—even for connected changes in the same review request (for example, when one package adds a library API and another exposes a command or integration built on it).
+* Share a single entry across multiple packages only when the exact same text belongs in every recipient's changelog, such as an identical compatibility requirement or coordinated migration.
+* Mention another package only when necessary to understand the recipient's own change, following dependency direction: a package may mention a package it depends on as needed context (without describing the dependency's release), never a downstream consumer package or unrelated APIs, flags, or behavior.
 
 Check which package owns the changed functionality at release time. Check both missing and excess attribution: affected packages need their changes documented, and every recipient needs an applicable entry. Shared version groups or dependency relationships alone do not establish relevance.
 
@@ -66,5 +69,4 @@ Apply the shared review in [SKILL.md](../SKILL.md), then check the relevant docu
 * Are useful workflows, troubleshooting, and advanced options easy to find?
 * Do examples work with the stated setup?
 * Do guides link to reference rather than copy it?
-* Does each release-note recipient receive an applicable, concise account of its consumer-visible changes and required migration steps?
-* Does each entry stay concise (not a release announcement or full feature inventory) without leaking unrelated package details or depending on the writer's comparison baseline, internal-only noise, or unreleased branch history?
+* Does each release-note entry stay concise and applicable to every recipient—with needed migration steps and no unrelated package details, comparison-baseline wording, internal-only noise, or unreleased branch history?

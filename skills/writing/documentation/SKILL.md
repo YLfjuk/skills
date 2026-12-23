@@ -1,6 +1,6 @@
 ---
 name: documentation
-description: Write, review, and organize project documentation, including READMEs, guides, product comparisons, release notes, PR descriptions, internal notes, code comments, TSDoc/JSDoc, and public API reference. Use when writing or editing documentation, PR descriptions, notes, or code that adds comments or doc comments, writing comparison content, reviewing a diff that touches them, or deciding what to document and where it belongs, even if documentation isn't mentioned.
+description: Write, review, and organize project documentation, including READMEs, guides, product comparisons, release notes, review-request descriptions, internal notes, code comments, TSDoc/JSDoc, and public API reference. Use when writing or editing documentation, review-request descriptions, notes, or code that adds comments or doc comments, writing comparison content, reviewing a diff that touches them, or deciding what to document and where it belongs, even if documentation isn't mentioned.
 ---
 
 # Documentation
@@ -13,8 +13,9 @@ Read every reference that matches the files you are touching before writing or r
 
 * Touching source, markup, stylesheet, or configuration comments → read [Code documentation](references/code.md).
 * Touching supported public interfaces, generated API reference, or `@since` tags → read [API documentation](references/api.md) (and [Code documentation](references/code.md) for source comments).
-* Touching READMEs, guides, announcements, blog posts, release notes, changelogs, CLI docs, or PR descriptions → read [External documentation](references/external.md).
+* Touching READMEs, guides, announcements, release notes, changelogs, or CLI docs → read [External documentation](references/external.md).
 * Writing product or tool comparisons, "X vs Y" pages, alternatives, or "best tools" roundups → read [Comparison content](references/comparison-content.md) (not for ordinary before/after release descriptions).
+* Writing review-request descriptions or internal notes → apply the shared rules and destination table below.
 
 ## Shared rules
 
@@ -33,7 +34,7 @@ Choose by the reader's task and how the information will be maintained. Internal
 | Destination | What belongs there |
 | --- | --- |
 | Issue | Problem or request, reproduction, scope, acceptance criteria, open questions, and work tracking. |
-| Pull or merge request | Proposed change and rationale, review context, validation results, comparison baselines, and rollout details for that change. |
+| Review request | Proposed change and rationale, review context, validation results, comparison baselines, and rollout details for that change. |
 | Internal documentation | Architecture, operating procedures, project requirements, and decision records that maintainers need beyond a particular change. Preserve relevant constraints and tradeoffs. |
 | External documentation | Supported behavior, concepts, tasks, and troubleshooting that users need for the documented version. |
 | Source comments and API reference | Symbol contracts, local implementation constraints, and supported interfaces, close to the code or generated from it. |
@@ -43,15 +44,18 @@ Choose by the reader's task and how the information will be maintained. Internal
 
 These roles may share a file or publishing channel. A changeset is input to release tooling; write its published body for the audience of the resulting release note or changelog entry.
 
-Keep work-specific investigation, reconciliation passes, and unreleased branch history in the issue or PR/MR. Carry conclusions needed for future use or maintenance into the appropriate documentation. Internal docs need that distinction too; they should not become a transcript of how the change was produced.
+Keep work-specific investigation, reconciliation passes, and unreleased branch history in the issue or review request. Carry conclusions needed for future use or maintenance into the appropriate documentation. Internal docs need that distinction too; they should not become a transcript of how the change was produced.
 
 When a repository separates `docs/` from `notes/` (or an equivalent internal-notes area), split maintained documentation (external or internal) from working notes:
 * **`docs/`** holds curated, maintained documentation—external or internal (user-facing guides, reference, or maintained maintainer and architecture docs)—kept current with the codebase.
-* **`notes/`** holds working maintainer records—design proposals, planning docs, research, and scoped specifications—not an unstructured dumping ground. Give each note a clear purpose and scope, and keep raw scratchpads, session transcripts, PR play-by-plays or PR-summary mirrors, directory/file-tree inventories, and copies of repository conventions or skills out of `notes/`. Keep notes self-contained and local to the repository rather than acting as thin proxies to external trackers, and prefer updating or consolidating an existing note over creating overlapping files. Once work lands, graduate lasting contracts, architecture, and operating guidance into maintained docs or code comments and prune or mark superseded plans so stale notes do not read like current truth.
+* **`notes/`** holds working maintainer records—design proposals, planning docs, research, and scoped specifications—not an unstructured dumping ground. Give each note a clear purpose and scope, and prefer updating or consolidating an existing note over creating overlapping files.
+  * Keep notes self-contained and local to the repository rather than acting as thin proxies to external trackers.
+  * Keep raw scratchpads, session transcripts, review-request play-by-plays or summary mirrors, directory/file-tree inventories, and copies of repository conventions or skills out of `notes/`.
+  * Once work lands, graduate lasting contracts, architecture, and operating guidance into maintained docs or code comments and prune or mark superseded plans so stale notes do not read like current truth.
 
 Follow the project's existing source of truth. If an issue is the canonical requirement or decision record, link to it rather than creating a competing specification. Otherwise use the existing notes or specification area. Create a new structure only when the project needs one.
 
-Derive or link to canonical information where practical, while keeping each destination useful on its own. An issue or PR/MR link does not replace a necessary contract, local warning, or migration instruction. Writing one artifact does not require creating all the others.
+Derive or link to canonical information where practical, while keeping each destination useful on its own. An issue or review-request link does not replace a necessary contract, local warning, or migration instruction. Writing one artifact does not require creating all the others.
 
 Explain decisions through project requirements, constraints, and consequences. Include private discussions or personal preferences only when the user requests that context and it suits the audience. Mention a rejected alternative only when its concrete tradeoff helps a current decision or prevents a plausible harmful change.
 
@@ -84,6 +88,6 @@ Before finishing, check that:
 * The text adds useful information for its audience and sits where readers need it.
 * Contracts and local warnings remain clear without duplicating specifications or reference manuals.
 * Links and context suit every audience that receives the text.
-* Lasting contracts and decisions are documented where future readers need them; work-specific process context stays in the issue or PR/MR, and internal notes remain scoped and current rather than accumulating scratch material.
+* Lasting contracts and decisions are documented where future readers need them; work-specific process context stays in the issue or review request, and internal notes remain scoped and current rather than accumulating scratch material.
 * Links, examples, signatures, and claims match the documented version or release.
 * The edit follows project conventions and contains no unnecessary explanation.

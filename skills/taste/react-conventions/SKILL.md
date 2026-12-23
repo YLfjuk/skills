@@ -137,7 +137,7 @@ export function Dropdown(props: PropsWithChildren) {
 Dropdown.Item = DropdownItem;
 ```
 
-The sub-component can live in the same file (at module scope) or be imported from its own file — `./dropdown-item.tsx`, kebab-case like any other file.
+The sub-component can live in the same file (at module scope) or be imported from its own file — `./dropdown-item.tsx` in a flat folder, or `dropdown/item.tsx` inside a `dropdown/` folder (kebab-case like any other file).
 
 ## Component body order
 

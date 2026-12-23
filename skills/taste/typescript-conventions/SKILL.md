@@ -50,13 +50,13 @@ Not every optional field wants this. A shape with independently optional fields 
 enum DoNotUseThisKeyword {} // ❌
 ```
 
-Use an object with `as const`, aliased by a type of the same name:
+Use an object with `as const`, aliased by a type of the same name (`ValueOf<T> = T[keyof T]`; reuse the repo's helper or `type-fest` when already installed, or write `(typeof Status)[keyof typeof Status]` inline):
 
 ```ts
 const Status = {
- Draft: "draft",
- Published: "published",
- Archived: "archived",
+  Draft: "draft",
+  Published: "published",
+  Archived: "archived",
 } as const;
 
 type Status = ValueOf<typeof Status>;
@@ -64,41 +64,21 @@ type Status = ValueOf<typeof Status>;
 
 The const and the type share a name deliberately — `Status.Draft` is the value, `Status` is the type, and there's one name to remember.
 
-### ValueOf
-
-```ts
-type ValueOf<T> = T[keyof T];
-```
-
-Use the project's existing helper if there is one, or import from `type-fest` if it's already a dependency. Otherwise define it.
-
-`(typeof Status)[keyof typeof Status]` is the same thing inline and is fine where a helper isn't available.
-
 ### Naming
 
-- **Name** — `PascalCase`, **singular**. The type takes the same name.
+- **Name** — `PascalCase`, **singular** (type takes the same name; derived arrays are plural: `const Statuses = Object.values(Status)`).
 - **Keys** — `PascalCase`. Acronyms are ordinary words: `StdLib`, `HttpStatus`, `XmlParser`. Never `SCREAMING_SNAKE_CASE`, never mixed within an enum.
 - **Values** — `kebab-case` where context allows. External APIs and wire formats dictate their own.
 
 ```ts
 const Source = {
- Local: "local",
- StdLib: "std-lib",
- HttpCache: "http-cache",
+  Local: "local",
+  StdLib: "std-lib",
+  HttpCache: "http-cache",
 } as const;
 
 type Source = ValueOf<typeof Source>;
 ```
-
-### Object enums over array enums
-
-Object form is singular and aliases cleanly. Derive the array when you need it:
-
-```ts
-const Statuses = Object.values(Status);
-```
-
-Name object-enums singular, array-enums plural. The type is always singular.
 
 ### Subset enums
 
@@ -140,9 +120,9 @@ A consistent mapping between two domains — enum to label, status to color, DB 
 
 ```ts
 const colorByStatus = {
- [Status.Draft]: "gray",
- [Status.Published]: "green",
- [Status.Archived]: "red",
+  [Status.Draft]: "gray",
+  [Status.Published]: "green",
+  [Status.Archived]: "red",
 } as const satisfies Record<Status, string>;
 ```
 
@@ -256,18 +236,18 @@ Annotate when:
 ```ts
 // ✅
 for (const user of users) {
- await sync(user);
- if (user.isArchived) continue;
+  await sync(user);
+  if (user.isArchived) continue;
 }
 
 // ❌ ignores returned promises, can't break; return only exits the callback
 users.forEach(async (user) => {
- /* ... */
+  /* ... */
 });
 ```
 
 - Indexed `for (let i = 0; ...)` only when the index is actually used.
-- `Object.entries()` for objects (or iterate a typed key collection / narrow typed wrapper when the runtime key set is closed).
+- For objects, iterate a typed key collection (such as `Object.values(Status)`) or a narrow typed wrapper when the key set is closed, rather than widening keys to `string` with raw `Object.entries()`.
 - `.map` and `.filter` on their own are fine — they're expressions returning values.
 
 **`flatMap` over a `filter`+`map` chain.** Return the value for a match, `[]` to skip:
@@ -286,10 +266,10 @@ A `flatMap` body can be as complex as it needs to be and is still preferable to 
 
 ```ts
 const names = users.flatMap((user) => {
- if (user.isActive) return user.name;
- if (user.otherThing) return user.fullName;
+  if (user.isActive) return user.name;
+  if (user.otherThing) return user.fullName;
 
- return [];
+  return [];
 });
 ```
 
@@ -300,21 +280,21 @@ const names = users.flatMap((user) => {
 ```ts
 // ✅
 function process(user: User) {
- if (!user.isActive) return null;
- if (!user.hasAccess) return null;
+  if (!user.isActive) return null;
+  if (!user.hasAccess) return null;
 
- return buildProfile(user);
+  return buildProfile(user);
 }
 
 // ❌
 function process(user: User) {
- if (user.isActive) {
-  if (user.hasAccess) {
-   return buildProfile(user);
+  if (user.isActive) {
+    if (user.hasAccess) {
+      return buildProfile(user);
+    }
   }
- }
 
- return null;
+  return null;
 }
 ```
 
@@ -324,7 +304,7 @@ This applies anywhere a branch can exit — guard clauses in functions, `continu
 
 **Named exports only.** The exception is where a framework requires a default — Next.js pages and layouts, config files, and similar tool-owned files.
 
-**Export only what has an external caller.** Do not `export` constants, helpers, or types used in only one file (and inline trivial single-use values directly in their sole scope unless naming them clarifies complex logic). Conversely, extract repeated inline literals or option objects within a module into a local constant rather than duplicating them.
+**Export only what another file imports.** Do not `export` constants, helpers, or types used in only one file (and inline trivial single-use values directly in their sole scope unless naming them clarifies complex logic). Conversely, extract repeated inline literals or option objects within a module into a local constant rather than duplicating them.
 
 ```jsonc
 // e.g. eslint (or equivalent linter rule)
@@ -348,19 +328,17 @@ Assume `strict: true`. Only what it doesn't already cover is listed here.
 ```jsonc
 // tsconfig.json
 {
- "compilerOptions": {
-  "strict": true,
-  "verbatimModuleSyntax": true,
-  "noUncheckedIndexedAccess": true,
-  "noImplicitOverride": true,
-  "noFallthroughCasesInSwitch": true,
- },
+  "compilerOptions": {
+    "strict": true,
+    "verbatimModuleSyntax": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+  },
 }
 ```
 
-`verbatimModuleSyntax` makes importing a type without an explicit `type` modifier a compiler error (TS1484), erases `type`-marked imports, and leaves value imports untouched in emitted output.
-
-Keep type imports as top-level statements, separate from value imports:
+`verbatimModuleSyntax` enforces explicit `type` modifiers on type imports (TS1484). Mirror `export type * from './types'` by keeping type imports as separate top-level statements:
 
 ```ts
 import type { User } from "./types";
@@ -369,11 +347,9 @@ import { ProfileService } from "./services/profile";
 
 ```jsonc
 // e.g. eslint (or equivalent linter rules)
-"@typescript-eslint/consistent-type-imports": ["error", { "fixStyle": "separate-type-imports" }], // autofix style
-"import/consistent-type-specifier-style": ["error", "prefer-top-level"]                           // enforces top-level statements
+"@typescript-eslint/consistent-type-imports": ["error", { "fixStyle": "separate-type-imports" }],
+"import/consistent-type-specifier-style": ["error", "prefer-top-level"]
 ```
-
-This mirrors `export type * from './types'` on the export side — type and value movement stay visually distinct in both directions.
 
 `noUncheckedIndexedAccess` types `arr[0]` as `T | undefined`. It's the flag that gives the no-cast rule teeth, since the usual escape hatch is `arr[0]!`. Narrow it instead:
 

@@ -172,8 +172,8 @@ Otherwise, stay consistent with the rest of the repo or organization.
 Code should begin at the narrowest reasonable scope and move outward only for a concrete reason. A typical progression:
 
 ```text
-core/components/breadcrumb.tsx
-  → foundation/breadcrumbs/{component.tsx,types.ts,utils.ts}    # grew into an app-level block
+core/components/breadcrumb.tsx                                  # generic primitive with no app semantics
+  → foundation/breadcrumbs/{component.tsx,types.ts,utils.ts}    # grew app-level routing/context semantics across features
   → packages/breadcrumbs/                                       # needed by multiple apps (or packages/design/src/features/breadcrumbs/ in a shared UI package)
 ```
 

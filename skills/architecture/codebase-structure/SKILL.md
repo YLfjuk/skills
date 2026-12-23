@@ -27,7 +27,7 @@ Three things follow from that, and they matter more than any individual rule bel
 
 ## Repository shape
 
-**Always structure the repo as a monorepo**, even for a single app or a single package. This is a fixed convention, not a judgment call.
+For greenfield repositories (unless an existing standard dictates otherwise), structure the repo as a monorepo—even for a single app or a single package.
 
 Create only the roots you actually use — a library monorepo has `packages/` and no `apps/`, and an empty `apps/` directory is decoration:
 
@@ -80,7 +80,7 @@ Work through these in order. Stop as soon as the answer is clear.
 | Route definitions and runtime wiring                  | `routes`                     |
 | Reused across apps or packages                        | a package                    |
 
-Read `references/layers.md` for what each layer actually owns, and for the distinctions that are easy to get wrong: `core` vs `foundation`, `feature` vs `domain`, `ui` vs `design`, and generic vs app-specific use of a third-party library.
+Read [layers](references/layers.md) before placing code across layers — it covers what each layer owns and the distinctions that are easy to get wrong (`core` vs `foundation`, `feature` vs `domain`, `ui` vs `design`, and generic vs app-specific library integration).
 
 ### Two traps this table sets
 
@@ -118,14 +118,9 @@ some-component.tsx      ✓
 SomeComponent.tsx       ✗
 ```
 
-Framework- or tooling-required filenames (`vite.config.ts`, Next.js route files, etc.) follow that tool's convention instead — see `references/conventions.md`.
+Framework- or tooling-required filenames (`vite.config.ts`, Next.js route files, etc.) follow that tool's convention instead — read [conventions](references/conventions.md) before creating configs, kind folders, tests, or generated files.
 
-**Don't repeat the folder name in the file name.** Avoid tautological names that repeat context any enclosing folder already provides. In `users/user-service.ts`, `users/` already establishes the subject, so prefer `users/service.ts` (and `users/services/profile.ts` rather than `users/services/user-profile-service.ts`). Keep a qualifier when it adds a meaningful distinction:
-
-```text
-feature/component.tsx           ✓
-feature/feature-component.tsx   ✗
-```
+**Don't repeat the folder name in the file name.** Avoid tautological names that repeat context an enclosing folder already provides (`users/service.ts` rather than `users/user-service.ts`; `users/services/profile.ts` rather than `users/services/user-profile-service.ts`). Keep a qualifier when it adds a meaningful distinction.
 
 **Within a unit, import directly. Don't route through a barrel:**
 
@@ -134,7 +129,7 @@ import { X } from './x';   ✓
 import { X } from '.';      ✗
 ```
 
-**Barrels belong at the root of a multi-file conceptual unit, and nowhere else.** A small single-file unit (`features/billing.ts`) is already its own entry point; once a feature, foundation block, lib integration, or domain grows into a directory, give it an `index.ts` at its own root defining its public API:
+**Barrels belong at the root of a multi-file conceptual unit, and nowhere else.** A small single-file unit (`features/billing.ts`) is already its own entry point; once a feature, foundation block, lib integration, domain, or multi-file `design` component grows into a directory, give it an `index.ts` at its own root defining its public API:
 
 ```text
 features/users/index.ts        ✓  entry point for the feature
@@ -146,50 +141,34 @@ Create it with the directory. The unit exists because something consumes it — 
 
 The "does this have a consumer?" test applies to **creating the unit**, not to giving it a barrel. If nothing consumes it yet, the code should still be colocated with its owner rather than sitting in a feature of its own.
 
-Curate what the barrel exports. It's a public API, not a re-export of everything inside:
+Curate what the barrel exports as an explicit public API — avoiding `index.ts` files in internal subdirectories, blind re-exports of internal files, and same-unit imports through the unit's own barrel. Re-exporting an already-curated barrel, exposing every member that genuinely belongs in the public API, or exposing an intentional `export * as` namespace is fine.
 
-```ts
-export type * from "./types";
-export { ProfileService } from "./services/profile";
-```
-
-What "don't abuse them" rules out: an `index.ts` in every subdirectory, barrels that blindly re-export a unit's internal files (re-exporting an already-curated barrel, exporting everything that genuinely belongs in the public API, or exposing an intentional `export * as` namespace is fine), and routing a same-unit import through its own barrel.
-
-**`core` and `ui` get no barrel.** Neither is a cohesive unit with a public API — `core` is a collection of unrelated primitives, and `ui` mirrors whatever the generator emitted. Import from them directly — via declared subpath exports when they live in a package, never by reaching into `/src/` internals:
+**`core`, `ui`, and the top-level `design/` layer get no catch-all barrel.** None is a single cohesive unit with one public API (`design` multi-file components may have their own root barrel). Import from them directly — via declared subpath exports when they live in a package, never by reaching into `/src/` internals:
 
 ```ts
 import { isDefined } from '@scope/core/utils/is-defined';   ✓
 import { Button } from '@scope/ui/components/button';        ✓
 ```
 
-A barrel over either would export everything and mean nothing.
+A catch-all barrel over any of them would export everything and mean nothing.
 
-**Across a boundary, use the public entry point. Never reach inside:**
+**Across a boundary, use the public entry point (or declared submodule such as `@scope/users/react`). Never reach into `/src/` internals.** See [packages](references/packages.md) for package-API examples.
 
-```ts
-import { X } from '@scope/users';           ✓
-import { useX } from '@scope/users/react';  ✓  (declared submodule)
-import { X } from '@scope/users/src/internal/X';  ✗
-```
-
-**Type-only re-exports must be explicit:**
-
-```ts
-export type * from './types';   ✓
-export * from './types';         ✗  (for type-only modules)
-```
+**Type-only re-exports must be explicit** (`export type * from './types'`, never `export * from './types'`).
 
 **Package names follow `@{scope}/{name}`** or `@{scope}/{sub-purpose}.{name}` — e.g. `@scope/web`, `@scope/feature-react`, `@scope/tests.utils`.
+
+## Routing and pages
 
 **File-based routing assigns an entry point, not all frontend responsibilities.** Keep the framework-required route module where the framework expects it and let it own routing concerns: route configuration, loading and route-input validation, redirects, guards, and route-specific orchestration. Pages own a screen's general structure and compose its features, domains, and layouts, much as controllers compose application capabilities into a response. Extract when that division gives the screen a clear owner; do not add a page merely to wrap a trivial route, or override an established framework or repository convention that deliberately combines them.
 
 ## Files, configs, constants, utilities
 
-A file should represent one cohesive concept. Multiple exports are fine when they form a coherent unit (`colors/guards.ts` exporting `isWarmColor` and `isColdColor`); unrelated helpers get separate files (`utils/is-defined.ts`, `utils/is-nullish.ts`). A concept's number of callers decides its scope, not whether it merits its own file. Give a distinct component, type, schema, or function its own file when that makes its responsibility easier to name, find, and understand; keep closely coupled details together when they form one concept. Do not split files just to enforce one export each.
+A file should represent one cohesive concept. Multiple exports are fine when they form a coherent unit; unrelated helpers get separate files. A concept's number of callers decides its scope, not whether it merits its own file. Give a distinct component, type, schema, or function its own file when that makes its responsibility easier to name, find, and understand; keep closely coupled details together when they form one concept. Do not split files just to enforce one export each.
 
 Start with `constants.ts` or `utils.ts` for a small cohesive set; promote to a directory when distinct groups become independently meaningful.
 
-`references/conventions.md` covers configs and env validation, constants, utils vs helpers, tests, and tool-owned files.
+Read [conventions](references/conventions.md) before configuring folders, helpers, or tests — in particular: omit the `.config.` suffix inside `configs/`, give non-composing kinds (such as enums) one file each from the start, pick one test layout per package, and keep test-only helpers outside `src/`.
 
 ## Packages
 
@@ -197,7 +176,7 @@ Create a package when the boundary itself pays for something: reuse, isolation, 
 
 Extraction doesn't have to take a whole layer. A feature's reusable types/utils/services can move to a package while its app-specific components stay behind.
 
-Read `references/packages.md` before extracting anything, defining a public API, or adding a submodule.
+Read [packages](references/packages.md) before extracting anything, defining a public API, or adding a submodule.
 
 ## When the answer isn't clear
 

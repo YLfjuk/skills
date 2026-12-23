@@ -5,6 +5,8 @@ description: Design and review code abstractions without premature generalizatio
 
 # Abstraction Boundaries
 
+**Precedence.** Existing standards supersede this guide — highest priority first: mandatory organization policies, the repo's own standards, and established public contracts. Refactor existing code toward this guide only when asked to.
+
 An abstraction is a promise that several cases can be treated alike. Make that promise only when real cases show what is stable and what varies.
 
 Prefer a little duplication while the pattern is unclear. The cost of removing honest duplication later is usually lower than the cost of preserving the wrong shared model across many callers. WET code—"write everything twice"—is often useful evidence gathering, not a failure to be DRY.
@@ -58,7 +60,7 @@ Patterns address different dimensions and may be combined. A facade can invoke a
 
 ### Preserve substitutability
 
-Apply the Liskov substitution principle, named after Barbara Liskov, wherever implementations promise the same contract. A caller using that contract should be able to switch implementations without breaking the behavior the contract guarantees.
+Apply the Liskov substitution principle wherever implementations promise the same contract. A caller using that contract should be able to switch implementations without breaking the behavior the contract guarantees.
 
 An implementation must not require stronger preconditions, provide weaker guarantees, or violate the contract's invariants. Matching method signatures is insufficient. This applies to interface implementations and injected capabilities as well as subclasses.
 
@@ -109,23 +111,23 @@ When this happens, find the missing distinction and choose the smallest honest r
 - Split cases whose behavior or reasons to change are materially different.
 - De-generalize the code when there is only one meaningful case.
 
+## Weigh boundary visibility before changing
+
 Weigh boundary visibility and caller ownership when changing or removing an abstraction:
 
 - **Internal seams** (unexported or repo-private boundaries whose callers are all in-repo and directly inspectable) are cheap to inline, narrow, or reshape. Do not preserve a false internal abstraction or add compatibility shims for hypothetical callers, and verify actual call sites before calling a change breaking.
-- **Public or cross-boundary contracts** (published, external, or independently versioned—even when some callers live in-repo) carry real migration cost. Keep their surface small and stable, and weigh caller impact before reshaping an established contract that already serves callers well—fix real leakage, ambiguity, or defects rather than churning for cosmetics, and prefer additive repairs (such as introducing a narrower capability the existing contract extends) over breaking established callers.
+- **Public or cross-boundary contracts** (published, external, or independently versioned—even when some callers live in-repo) carry real migration cost. Keep their surface small and stable, and weigh caller impact before reshaping an established contract that already serves callers well. Fix real leakage, ambiguity, or defects rather than churning for cosmetics, and prefer additive repairs (such as introducing a narrower capability the existing contract extends) over breaking established callers.
 
 ## Warning signs
 
 - Generic code branches on concrete types, caller identities, or magic values.
-- An interface has one local implementation and one local caller but enforces no useful boundary.
+- An interface has one local implementation and one local caller without enforcing a useful boundary.
 - A base class offers hooks mainly so subclasses can undo its assumptions.
 - Options and generic parameters grow with every new consumer.
 - Context or configuration travels through layers that neither own nor use it.
-- A model or module absorbs adjacent responsibilities, or carries data and choices that belong to another stage or boundary.
-- Consumers must understand implementation details to use the public contract safely.
+- A model or module absorbs adjacent responsibilities, or forces consumers to understand implementation details to use the contract safely.
 - Changes to one case repeatedly require edits to unrelated cases.
-- A shared helper has a vague name because the cases share syntax but not meaning.
-- Two cases share an implementation even though separate owners or product decisions can change them independently.
+- A shared helper has a vague name because separate owners or product decisions only share incidental syntax.
 
 One implementation is not automatically a problem: an interface can still enforce an architectural boundary, enable a test seam, or isolate an external system. Judge the boundary by the job it performs, not an implementation count.
 

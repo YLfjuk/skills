@@ -9,17 +9,15 @@ Choose by what the comment describes, not whether the symbol is exported:
 * A doc comment describes a symbol's non-obvious behavior, guarantees, or contract for code that uses it.
 * A regular comment explains the reason or constraint behind a particular line or block.
 
-**Default to no comment.** A symbol whose name, type, and visible implementation already communicate its behavior needs no explanatory doc comment, exported or not; keep only required metadata tags such as `@since`. Regular comments must likewise add information beyond the code.
+Apply the no-comment default from [SKILL.md](../SKILL.md): self-explanatory symbols need no explanatory doc comment, exported or not; retain only required metadata tags (such as `@since` when the project uses them). Regular comments must likewise add information beyond the code.
 
-Internal functions, types, components, props, hooks, and constants *may* carry doc comments only when they have a non-obvious contract that callers elsewhere in the repository would otherwise miss—being imported by another file inside a private app does not justify summary doc comments on self-explanatory symbols.
+Internal symbols *may* carry doc comments only for a non-obvious contract callers elsewhere in the repository would otherwise miss.
 
 ## Document symbols
 
-Describe the caller-visible contract—behavior, guarantees, defaults, preconditions, errors, side effects, and usage constraints—where the signature leaves them unclear. Explain implementation details only when they affect that contract, and do not narrate the function body, walk through logic branches step by step, or restate parameter, union, or return types in prose. Do not mechanically fill out every possible field.
+Describe the caller-visible contract—behavior, guarantees, defaults, preconditions, errors, side effects, and usage constraints—where the signature leaves them unclear. Do not narrate the function body or restate parameter, union, or return types in prose, and do not mechanically fill out every field.
 
-Start directly with the non-obvious contract, default, unit, or edge case—a single short phrase is fine *only* when that phrase carries genuinely non-obvious information. Do not open with a definition or topic sentence that paraphrases the symbol's name, parameters, rendered output, or fields, and never compress a tautology into a punchy one-liner instead of deleting it. Short and well-written does not make a redundant comment worth keeping.
-
-For each sentence or tag description, ask what a reader learns beyond the symbol's name, signature, enclosing type, and nearby documentation. "The user ID" adds nothing to `userId: string`, and "Returns null when not found, otherwise returns the record" adds nothing to `findUser(id: string): User | null`. Generated API reference already displays names, signatures, and types, so being exported does not justify summary prose. Document only missing semantics that matter to the reader. If nothing non-obvious remains, delete the prose completely—leave no comment, or retain only required metadata such as `/** @since @next */`.
+Start directly with the non-obvious contract, default, unit, or edge case rather than paraphrasing the name, signature, or enclosing type. "The user ID" adds nothing to `userId: string`, and "Returns null when not found, otherwise returns the record" adds nothing to `findUser(id: string): User | null`. If nothing non-obvious remains, delete the comment completely—retaining only required metadata such as `/** @since @next */` when the project uses `@since` tags.
 
 Apply the same test to reasoning. "Uses a map for efficient lookups" merely explains a familiar data structure. State the local constraint or consequence directly rather than lecturing on general language, type-system, or library mechanics. Keep rationale when it explains a non-obvious choice or a concrete constraint that a maintainer needs to preserve. Do not invent a justification to give a comment something to say.
 
@@ -76,14 +74,11 @@ Required license notices and tooling directives are exempt from this default. Co
 
 ## Review
 
-Evaluate every comment beside the declaration and code it annotates, not in isolation. During a revision pass, apply a deletion test to every comment you added or kept: *if I delete this comment, what hidden bug, invariant, or non-obvious contract becomes harder to know?* If nothing, delete it completely rather than shortening it into a crisp one-liner. Never expand unnecessary prose to satisfy style preferences.
+Evaluate every comment beside the declaration and code it annotates, applying the deletion test: *if I delete this comment, what hidden bug, invariant, or non-obvious contract becomes harder to know?* If nothing, delete it completely.
 
 Apply the shared review in [SKILL.md](../SKILL.md), then check:
 
-* Does every remaining comment pass the deletion test rather than merely sounding concise?
-* Does the comment form match its subject rather than the symbol's visibility?
-* Does each sentence and tag description add information beyond the name, types, control flow, surrounding context, and other prose, without opening with a redundant topic sentence?
+* Does every remaining comment match its subject's form (doc comment vs implementation comment) and stay close to it and accurate?
 * Does each workaround retain the warning needed to prevent a harmful change?
-* Are comments close to their subjects and still accurate?
 * Are note links confined to regular comments that cannot reach consumers?
-* For public APIs, have the API reference's boundary and `@since` rules been applied?
+* For public APIs, have the boundary and (when used) `@since` rules in [API documentation](api.md) been applied?

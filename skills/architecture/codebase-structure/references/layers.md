@@ -77,7 +77,7 @@ features/users/api/
   mutations/
 ```
 
-`lib` must not import runtime modules from higher layers. An adapter that implements a feature's own contract stays with that feature or a domain; if an integration needs generated framework types, keep that reference type-only.
+`lib` must not import modules from higher layers (type-only imports count too, per [SKILL.md](../SKILL.md)). An adapter that implements a feature's own contract stays with that feature or a domain; the narrow exception is generated framework types required to wire a library integration, kept strictly type-only.
 
 ---
 
@@ -296,7 +296,7 @@ Conversely, genuinely reusable code shouldn't be duplicated or artificially boun
 
 ## Distinctions that are easy to get wrong
 
-**`core` vs `foundation`** — abstraction level, not subject matter. `is-defined.ts` is core. A breadcrumbs system with components, types, and utils is foundation. Ask: is this a primitive, or an application-level block?
+**`core` vs `foundation`** — abstraction level and scope, not component name. `is-defined.ts` (or a standalone presentational breadcrumb primitive with no app semantics) belongs in `core` or `ui`, whereas a cross-feature breadcrumb system with app-level routing semantics belongs in `foundation`. Ask: is this a primitive, or an application-level block?
 
 **`feature` vs `domain`** — capability vs context. "Managing users" is a feature. "The admin dashboard, which manages users this particular way" is a domain. If it describes _what_ the app does, it's a feature; if it describes _where or for whom_, it's a domain.
 

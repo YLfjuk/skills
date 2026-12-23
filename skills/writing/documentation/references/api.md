@@ -12,7 +12,7 @@ Follow the project's boundaries, including public package exports, supported ent
 
 ## `@since`
 
-Every newly introduced public API must include a `@since` tag for its release version. Follow the project's versioning and tag-format conventions.
+When the project tracks API versions with `@since` tags, include a `@since` tag on every newly introduced public API following the project's versioning and tag-format conventions.
 
 Unless the project's convention or tooling requires otherwise, place `@since` on newly introduced top-level public symbols rather than repeating it on every property or member shipped in that symbol's first published release; add member- or property-level `@since` tags only when adding a new field, option, method, or overload to an already-published public API.
 
@@ -36,7 +36,5 @@ The reference should be navigable and cover every supported function, class, typ
 
 Apply the shared review in [SKILL.md](../SKILL.md), then check:
 
-* Every supported public API is represented, and internal details are excluded.
-* Source explanations and generated signatures match the implementation.
-* Each new public API has the required `@since` information.
-* Generated reference uses established tooling and conventions.
+* Every supported public API is represented, with internal details excluded and signatures matching the implementation.
+* Each new public API has the required `@since` tag when the project uses `@since` tags.

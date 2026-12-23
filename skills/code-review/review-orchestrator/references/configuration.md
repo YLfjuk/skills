@@ -4,7 +4,7 @@ Accept natural-language configuration; do not make the user fill in a form. Use 
 
 | Setting | Default |
 | --- | --- |
-| Review URL | User-specified full PR/MR URL, or an unambiguous URL from reliable session context |
+| Review URL | User-specified full review-request URL, or an unambiguous URL from reliable session context |
 | Host/API endpoint | Infer from the review URL and available host connection; accept an explicit endpoint when needed |
 | Repository workspace | Current workspace when it matches the target; accept an explicit local or remote workspace |
 | Maximum reviewers | `auto`, choose the smallest useful set without a numeric cap |

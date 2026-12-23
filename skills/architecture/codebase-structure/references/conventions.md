@@ -121,16 +121,16 @@ Other config files derive subsystem configuration from the validated environment
 ```ts
 // db.ts
 export const dbConfig = {
-	username: ENV.DB_USERNAME,
-	password: ENV.DB_PASSWORD,
+  username: ENV.DB_USERNAME,
+  password: ENV.DB_PASSWORD,
 } as const;
 ```
 
 ```ts
 // app.ts
 export const appConfig = {
-	name: "my-app",
-	title: "app",
+  name: "my-app",
+  title: "app",
 } as const;
 ```
 

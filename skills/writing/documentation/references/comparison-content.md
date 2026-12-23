@@ -26,6 +26,8 @@ Use the project's existing maintenance process. Suggest monitoring only when rep
 
 ## Review the decision
 
+Apply the shared review in [SKILL.md](../SKILL.md), then check:
+
 Could a reader choose a different product using the evidence presented? Would the recommendation change under a plausible different requirement? Make those conditions explicit. Remove rankings that have no stated basis.
 
 ## Source

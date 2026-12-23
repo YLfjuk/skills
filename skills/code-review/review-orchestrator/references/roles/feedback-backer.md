@@ -9,7 +9,7 @@ Include these values in every reviewer brief:
 
 - User host identity: Confirm through reliable session context, or ask if unclear.
 - Feedback Backer mode: `assess` by default, or `follow-through` when configured.
-- User-thread resolution authorization: None by default (report when user-owned threads are ready to resolve), or explicit scope plus any reserved exclusions (e.g., "resolve verified fixes on user comments except thread X"). This permission is separate from `assess`/`follow-through` and governs only user-owned threads; the configured posting owner may always resolve threads it opened itself once verified fixed.
+- User-thread resolution authorization: None by default (report when user-owned threads are ready to resolve), or explicit scope plus any reserved exclusions (e.g., "resolve verified fixes on user comments except thread X"). This permission is separate from `assess`/`follow-through` and governs only user-owned threads; subject to the active posting mode (`live` directly, `staged` after batch approval, never mutating in `read-only`), the configured posting owner may resolve threads it opened itself once verified fixed.
 - Comments to assess: Comment IDs and revisions, with their content and relevant discussion context. Collect existing user comments for the initial pass and new or edited comments for later rounds.
 - Prior assessments: Relevant assessments and unresolved concerns from earlier rounds, or explicitly state that this is the initial assessment.
 
