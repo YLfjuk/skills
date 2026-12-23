@@ -116,7 +116,7 @@ A consistent mapping between two domains — enum to label, status to color, DB 
 - **Name** — `camelCase`, `yByX`, read as **y = f(x)**: `colorByStatus` maps a status to a color.
 - **Form** — plain object literal over `Map` for static compile-time mappings (reserve `Map` for dynamic runtime entries or non-string/symbol keys).
 - **Type** — `Record<X, Y>` for exhaustive mappings, or `Partial<Record<X, Y>>` when only a subset of keys applies. Keys are the input (`x`), values the output (`y`).
-- **Never type-cast.** Use `as const satisfies`, which checks key/value contracts while keeping literal inference.
+- **Never type-cast.** Use `as const satisfies Record<X, Y>` for exhaustive mappings so key/value contracts are checked while keeping literal inference; for partial mappings indexed by the full domain `X`, annotate `: Partial<Record<X, Y>>` instead (because `satisfies` narrows to only the declared keys and rejects lookups with a wide `X`).
 
 ```ts
 const colorByStatus = {
@@ -124,9 +124,14 @@ const colorByStatus = {
   [Status.Published]: "green",
   [Status.Archived]: "red",
 } as const satisfies Record<Status, string>;
+
+const badgeByStatus: Partial<Record<Status, string>> = {
+  [Status.Draft]: "gray",
+  [Status.Published]: "green",
+};
 ```
 
-`satisfies` is what makes this work: annotating the variable would widen `'gray'` to `string`, and casting would skip the exhaustiveness check that catches a missing status when the enum grows.
+For exhaustive mappings, `satisfies` is what makes this work: annotating the variable would widen `'gray'` to `string`, and casting would skip the exhaustiveness check that catches a missing status when the enum grows. For partial mappings, the `Partial<Record<...>>` annotation still rejects invalid keys on the literal while letting `badgeByStatus[status]` compile and return `string | undefined` (use a literal union for `Y` if narrow values matter).
 
 ## Schemas
 
@@ -304,7 +309,7 @@ This applies anywhere a branch can exit — guard clauses in functions, `continu
 
 **Named exports only.** The exception is where a framework requires a default — Next.js pages and layouts, config files, and similar tool-owned files.
 
-**Export only what another file imports.** Do not `export` constants, helpers, or types used in only one file (and inline trivial single-use values directly in their sole scope unless naming them clarifies complex logic). Conversely, extract repeated inline literals or option objects within a module into a local constant rather than duplicating them.
+**Export only what another file imports — or what a package intentionally exposes as public API.** Do not `export` internal constants, helpers, or types used in only one file (and inline trivial single-use values directly in their sole scope unless naming them clarifies complex logic). Conversely, extract repeated inline literals or option objects within a module into a local constant rather than duplicating them.
 
 ```jsonc
 // e.g. eslint (or equivalent linter rule)

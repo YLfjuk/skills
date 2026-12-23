@@ -1,6 +1,6 @@
 ---
 name: pr-implementor-babysitter
-description: Follow code reviews of authored changes, respond to review comments, and fix accepted feedback. Use when acting as the change author, not the reviewer.
+description: Monitor and manage authored review requests from open until merge or close — watching checks and review activity, responding to comments, fixing accepted feedback, and executing authorized merges. Use whenever opening, updating, or following an authored review request, not when acting as the reviewer.
 ---
 
 # Implementor babysitter

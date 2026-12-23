@@ -38,7 +38,7 @@ apps/{app}/src/
 packages/{package}/src/
 ```
 
-The repo is always a monorepo, but only the roots in use exist — a library monorepo has no `apps/`. See SKILL.md. `src/` beneath them is an organizational convention, not a layer. Conceptual layers may sit directly beneath either root, and one package may hold several responsibilities.
+Greenfield repositories default to a monorepo unless an existing standard dictates a single-package layout, with only the roots in use created — a library monorepo has no `apps/`. See [SKILL.md](../SKILL.md). `src/` beneath them is an organizational convention, not a layer. Conceptual layers may sit directly beneath either root, and one package may hold several responsibilities.
 
 Do not create package boundaries just to make the physical structure mirror the conceptual architecture.
 

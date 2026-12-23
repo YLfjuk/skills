@@ -13,8 +13,8 @@ Read every reference that matches the files you are touching before writing or r
 
 * Touching source, markup, stylesheet, or configuration comments → read [Code documentation](references/code.md).
 * Touching supported public interfaces, generated API reference, or `@since` tags → read [API documentation](references/api.md) (and [Code documentation](references/code.md) for source comments).
-* Touching READMEs, guides, announcements, release notes, changelogs, or CLI docs → read [External documentation](references/external.md).
-* Writing product or tool comparisons, "X vs Y" pages, alternatives, or "best tools" roundups → read [Comparison content](references/comparison-content.md) (not for ordinary before/after release descriptions).
+* Touching READMEs, guides, announcements, release notes, changelogs, CLI docs, or interactive examples → read [External documentation](references/external.md).
+* Touching product or tool comparisons, "X vs Y" pages, alternatives, or "best tools" roundups → read [Comparison content](references/comparison-content.md) (not for ordinary before/after release descriptions).
 * Writing review-request descriptions or internal notes → apply the shared rules and destination table below.
 
 ## Shared rules

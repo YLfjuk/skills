@@ -74,7 +74,7 @@ Required license notices and tooling directives are exempt from this default. Co
 
 ## Review
 
-Evaluate every comment beside the declaration and code it annotates, applying the deletion test: *if I delete this comment, what hidden bug, invariant, or non-obvious contract becomes harder to know?* If nothing, delete it completely.
+Evaluate every explanatory comment beside the declaration and code it annotates (excluding required tooling directives, license notices, and metadata tags such as `@since`), applying the deletion test: *if I delete this comment, what hidden bug, invariant, or non-obvious contract becomes harder to know?* If nothing, delete it completely.
 
 Apply the shared review in [SKILL.md](../SKILL.md), then check:
 
