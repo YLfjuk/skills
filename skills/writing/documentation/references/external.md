@@ -51,7 +51,7 @@ Keep the release used for comparison in the review request, rather than wording 
 Check how the project's changelog tooling distributes each note. Do not assume package headings restrict which changelogs receive the body. If the tool sends the complete body to every package listed in its metadata (such as changeset frontmatter), review that whole entry for each recipient:
 
 * Identify each recipient's consumer-visible change and check that the entire entry applies to that package's users.
-* Split into separate entries whenever packages are affected differently—even for connected changes in the same review request (for example, when one package adds a library API and another exposes a command or integration built on it).
+* Split into separate entries—or fold into an existing pending entry for unreleased work—whenever packages are affected differently, even for connected changes in the same review request (for example, when one package adds a library API and another exposes a command or integration built on it).
 * Share a single entry across multiple packages only when the exact same text belongs in every recipient's changelog, such as an identical compatibility requirement or coordinated migration.
 * Mention another package only when necessary to understand the recipient's own change, following dependency direction: a package may mention a package it depends on as needed context (without describing the dependency's release), never a downstream consumer package or unrelated APIs, flags, or behavior.
 

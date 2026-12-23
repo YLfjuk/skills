@@ -183,7 +183,7 @@ log(error!.message);
 
 A cast tells the compiler to stop checking; `satisfies` and guards keep it checking. Prefer `satisfies` (with `as const` when literal inference matters) on values that must conform to a contract, so mismatches fail at declaration rather than at a distant call site. When a cast feels necessary, the type is usually wrong somewhere upstream. In the rare low-level generic or overload implementation where TypeScript genuinely cannot verify a sound return type, isolate the narrowest possible assertion behind that helper boundary and explain why it holds.
 
-`Object.entries()` is a common trap here — it widens keys to `string` even on a typed record, and the reflex is `as` at every call site. Prefer iterating a typed key collection (such as `Object.values(Status)`) instead; only wrap `Object.entries()` in a typed helper when runtime enumerable keys are guaranteed to match the declared key set.
+`Object.keys()` and `Object.entries()` are common traps here — they widen keys to `string` even on a typed record, and the reflex is `as` at every call site. When runtime enumerable keys are guaranteed to match the declared key set (such as `as const` objects or closed records), isolate a small typed wrapper helper (for example `keysOf` / `entriesOf`, keeping the narrow assertion inside that helper boundary) and use it instead of raw `Object.keys()` or `Object.entries()`.
 
 ### unknown over any
 
@@ -247,7 +247,7 @@ users.forEach(async (user) => {
 ```
 
 - Indexed `for (let i = 0; ...)` only when the index is actually used.
-- For objects, iterate a typed key collection (such as `Object.values(Status)`) or a narrow typed wrapper when the key set is closed, rather than widening keys to `string` with raw `Object.entries()`.
+- For objects whose runtime key set is closed, use a small typed wrapper helper (such as `keysOf` / `entriesOf`) rather than widening keys to `string` with raw `Object.keys()` or `Object.entries()`.
 - `.map` and `.filter` on their own are fine — they're expressions returning values.
 
 **`flatMap` over a `filter`+`map` chain.** Return the value for a match, `[]` to skip:

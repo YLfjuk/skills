@@ -71,7 +71,7 @@ Use this workflow when asked to orchestrate or coordinate code reviewers. Own th
   - Reviewed head commits
   - Posted (or, in `staged` posting mode, drafted) findings, consolidated duplicates, dismissed or downgraded reviewer findings (with brief rationale), and unresolved concerns
   - Verification limits and monitoring status
-- In `staged` posting mode, present the exact drafted host-mutation batch—findings, replies, agreed-exception notes, and proposed thread resolutions, including location, head SHA, calibrated severity, agent-disclosure callout, and full wording—ready for the user to approve, edit, or drop before posting.
+- In `staged` posting mode, present the exact drafted host-mutation batch—findings, replies, agreed-exception notes, and proposed thread resolutions, including location, head SHA, calibrated severity, agent-disclosure header, and full wording—ready for the user to approve, edit, or drop before posting.
 - Mark pending reviewers explicitly.
 - Later updates should cover substantive changes only.
 - Scope "no further findings" to the instances and commits actually reviewed.

@@ -30,7 +30,7 @@ description: Perform code reviews on the review host, including a one-time revie
   - Do not leave an actionable finding only as a general comment that the team cannot track to resolution. General comments are fine for a review summary or an open discussion.
   - If the host has no resolvable mechanism, state the finding clearly and track its status in the review checkpoint.
   - Avoid repeating existing feedback or inventing issues to fill a review.
-- **Caller and posting-mode overrides:** Respect explicit user or caller instructions across initial and follow-up passes: narrowed specialist scope or explicit ownership rules override this skill's general-review, immediate-posting, and monitoring defaults. When directed to run read-only or in staged/draft mode, return all drafted host mutations (findings, replies, summaries, and proposed resolutions, including agent-disclosure callouts) without mutating the host directly, and follow any monitoring instruction independently.
+- **Caller and posting-mode overrides:** Respect explicit user or caller instructions across initial and follow-up passes: narrowed specialist scope or explicit ownership rules override this skill's general-review, immediate-posting, and monitoring defaults. When directed to run read-only or in staged/draft mode, return all drafted host mutations (findings, replies, summaries, and proposed resolutions, including agent-disclosure headers) without mutating the host directly, and follow any monitoring instruction independently.
 - **Workspace isolation:** If local verification would write files, switch branches, or otherwise disturb the implementor's workspace, use a temporary worktree at the commit being reviewed. Do not edit files or run mutating tests in a checkout the implementor may be using. Reuse an existing isolated checkout when one is available, and remove temporary worktrees after verification. Read-only inspection does not require a new worktree.
 
 ## Monitoring and checkpoints
@@ -84,8 +84,8 @@ description: Perform code reviews on the review host, including a one-time revie
 
 ## Agent disclosure and boundaries
 
-- **Agent disclosure:** Lead every agent-posted host comment, reply, or review with a brief note callout or admonition (using the host's callout syntax, or a plain leading blockquote when unsupported):
-  - **Agent-authored** *(agent decided on or substantially wrote the point)*: `**Agent-authored** by {agent/model identity} ({role, if applicable}).`
-  - **Agent-assisted at the user's direction** *(user directed the substance and asked the agent to phrase or post it)*: `**Agent-assisted** by {agent/model identity} at the user's direction (on behalf of {user handle, if known}).`
+- **Agent disclosure:** Lead every agent-posted host comment, reply, or review with a plain leading blockquote:
+  - **Agent-authored** *(agent decided on or substantially wrote the point)*: `> 🤖 **Agent-authored** by {agent/model identity} ({role, if applicable}).`
+  - **Agent-assisted at the user's direction** *(user directed the substance and asked the agent to phrase or post it)*: `> 🤖 **Agent-assisted** by {agent/model identity} at the user's direction (on behalf of {user handle, if known}).`
   - This distinction depends on who directed the substance, even when posted from a shared account. Never imply a human wrote an agent comment.
 - **Host boundaries and shutdown:** Do not approve, merge, or close the request unless separately asked. When the request closes, merges, or the user ends the assignment, stop its monitor and report the final review status; if the environment cannot stop the monitor automatically, report that explicitly so the user can clean it up.
