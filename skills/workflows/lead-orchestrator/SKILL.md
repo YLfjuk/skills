@@ -23,7 +23,7 @@ description: Coordinate implementors and their review teams across repositories,
 
 - Use the smallest useful team, and reuse existing authorized work rather than starting competing implementors or review teams.
 - Invoking this skill to orchestrate work authorizes creating its team. Prefer separate user-facing threads for both implementors and review orchestrators when the environment supports and permits them, unless the user requests child subagents.
-- Name each worker conversation `{Role} · {concise task}` (for example `Lead · …`, `Advisor · …`, `Implementor · …`, `Review Team · …`, or `QA · …`) when the environment supports conversation titles, omitting tracker IDs, review numbers, or branch names when that metadata can be attached separately. Rename the conversation if its role or active task changes materially.
+- Name each worker conversation `{Prefix} · {concise task}` when the environment supports conversation titles, using fixed short prefixes rather than full role names: `Lead`, `Advisor`, `Impl` (implementor), `Review` (review orchestrator or standalone reviewer), `QA`, or a short prefix for other roles. Omit tracker IDs, review numbers, or branch names when that metadata can be attached separately, and rename the conversation if its role or active task changes materially.
 
 ### Capabilities and model policy
 
